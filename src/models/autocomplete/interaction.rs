@@ -29,11 +29,11 @@ use twilight_model::{
     oauth::ApplicationIntegrationMap
 };
 
-use crate::{error::Error, models::{autocomplete::data::AutocompleteData, interaction::Interaction, user::{User, UserRef}}};
+use crate::{error::Error, models::{command::data::CommandData, interaction::Interaction, user::{User, UserRef}}};
 
 #[allow(unused)]
 pub struct AutocompleteInteraction {
-    pub data: AutocompleteData, 
+    pub data: CommandData, 
     pub id: Id<InteractionMarker>,
     pub locale: String,
     pub token: String,
@@ -68,7 +68,7 @@ impl AutocompleteInteraction {
             match opt.value {
                 TwilightCommandOptionValue::SubCommand(data) | 
                 TwilightCommandOptionValue::SubCommandGroup(data) => {
-                    Some(AutocompleteData(TwilightCommandData {
+                    Some(CommandData(TwilightCommandData {
                         name: opt.name,
                         options: data, // Questo è già un Vec, lo spostiamo direttamente
                         resolved: resolved.clone(), // Vedi nota sotto
@@ -102,7 +102,7 @@ impl TryFrom<Interaction> for AutocompleteInteraction {
 
     fn try_from(mut value: Interaction) -> Result<Self, Self::Error> {
         let data = match value.data.take() {
-            Some(InteractionData::ApplicationCommand(d)) => AutocompleteData::from(*d),
+            Some(InteractionData::ApplicationCommand(d)) => CommandData::from(*d),
             _ => return Err(Error::Generic("Expected ApplicationCommand".into())),
         };
 
