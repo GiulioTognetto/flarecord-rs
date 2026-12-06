@@ -35,7 +35,11 @@ impl BotState {
     }
 
     pub fn get_modals(&self) -> Vec<&Arc<DynModal<'static>>> {
-        self.bot.modals.iter().map(|(_, modal)| modal).collect()
+        self.bot
+            .modals
+            .iter()
+            .map(|(_, modal)| modal)
+            .collect()
     }
 
     pub async fn send_api_request(&self, req: Request, env: Env) -> BotResult<Response> {
