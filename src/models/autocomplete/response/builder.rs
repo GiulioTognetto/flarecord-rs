@@ -2,7 +2,6 @@ use std::collections::HashMap;
 
 use super::{AutocompleteResponse, AutocompleteValue};
 
-
 pub struct AutocompleteResponseBuilder(AutocompleteResponse);
 
 impl Default for AutocompleteResponseBuilder {
@@ -20,7 +19,12 @@ impl AutocompleteResponseBuilder {
         self.0
     }
 
-    pub fn choice(mut self, name: impl Into<String>, value: AutocompleteValue, locals: Option<HashMap<String, String>>) -> Self {
+    pub fn choice(
+        mut self,
+        name: impl Into<String>,
+        value: AutocompleteValue,
+        locals: Option<HashMap<String, String>>,
+    ) -> Self {
         self.0.add(name, value, locals);
         self
     }

@@ -1,6 +1,4 @@
-use flarecord::{ 
-    prelude::*
-};
+use flarecord::prelude::*;
 
 #[flarecord::command]
 impl Command for Hello {
@@ -13,26 +11,33 @@ impl Command for Hello {
     }
 
     fn options(&self) -> BotResult<CommandOptions> {
-        let user_option = CommandOptionBuilder::user("user", "the user to greet")
-            .build()?;
-       
+        let user_option = CommandOptionBuilder::user("user", "the user to greet").build()?;
+
         Ok(Some(vec![user_option]))
     }
 
-    async fn execute(&self, interaction: CommandInteraction, _ctx: InteractionContext) -> BotResult<CommandResponse> {
+    async fn execute(
+        &self,
+        interaction: CommandInteraction,
+        _ctx: InteractionContext,
+    ) -> BotResult<CommandResponse> {
         interaction.defer(true).await?;
 
-        let author = interaction.author().ok_or(Error::Generic("Missing author".into()))?;
+        let author = interaction
+            .author()
+            .ok_or(Error::Generic("Missing author".into()))?;
         let user = interaction.data.get_resolved_user("user");
 
         let message = match user {
-            Some(user) => format!("Hello {0}, {1} greeted you", user.mention(), author.mention()),
-            None => format!("Hello {0}!", author.mention())
+            Some(user) => format!(
+                "Hello {0}, {1} greeted you",
+                user.mention(),
+                author.mention()
+            ),
+            None => format!("Hello {0}!", author.mention()),
         };
 
-        let response = CommandResponseBuilder::new()
-            .content(message)
-            .build();
+        let response = CommandResponseBuilder::new().content(message).build();
 
         interaction.edit(response).await
     }

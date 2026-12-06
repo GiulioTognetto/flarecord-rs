@@ -1,5 +1,5 @@
-pub (crate) mod dispatcher;
+pub(crate) mod dispatcher;
 
-pub mod response;
 pub mod interaction;
+pub mod response;
 pub mod value;

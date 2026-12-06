@@ -1,26 +1,26 @@
 use std::{any::Any, collections::HashMap, sync::Arc};
 
 use crate::{
-    CommandRegistration, bot::{Bot, commands::DefaultBotCommands}, error::BotResult, models::{
+    CommandRegistration,
+    bot::{Bot, commands::DefaultBotCommands},
+    error::BotResult,
+    models::{
         command::{
-            Command, 
-            CommandHandler, 
-            CommandType, 
-            IntoCommand,
-            interaction::CommandInteraction, 
-            response::CommandResponse
-        }, components::{Component, ComponentType}, context::InteractionContext, modals::{
-            IntoModal, 
-            Modal, 
-            ModalType
-        }
-    }, traits::component::IntoComponent, utils::get_id_from_type_id
+            Command, CommandHandler, CommandType, IntoCommand, interaction::CommandInteraction,
+            response::CommandResponse,
+        },
+        components::{Component, ComponentType},
+        context::InteractionContext,
+        modals::{IntoModal, Modal, ModalType},
+    },
+    traits::component::IntoComponent,
+    utils::get_id_from_type_id,
 };
 
 pub struct BotBuilder {
-    pub (crate) commands: HashMap<String, CommandType>,
-    pub (crate) components: HashMap<String, ComponentType>,
-    pub (crate) modals: HashMap<String, ModalType>
+    pub(crate) commands: HashMap<String, CommandType>,
+    pub(crate) components: HashMap<String, ComponentType>,
+    pub(crate) modals: HashMap<String, ModalType>,
 }
 
 impl Default for BotBuilder {
@@ -34,7 +34,7 @@ impl BotBuilder {
         Self {
             commands: HashMap::new(),
             components: HashMap::new(),
-            modals: HashMap::new()
+            modals: HashMap::new(),
         }
     }
 
@@ -61,17 +61,19 @@ impl BotBuilder {
         self
     }
 
-    pub fn register_command_handler<F, Fut>(mut self, 
-        name: impl Into<String>, 
-        description: impl Into<String>, 
-        handler: F
+    pub fn register_command_handler<F, Fut>(
+        mut self,
+        name: impl Into<String>,
+        description: impl Into<String>,
+        handler: F,
     ) -> Self
-    where 
+    where
         F: Fn(CommandInteraction, InteractionContext) -> Fut + Send + Sync + 'static,
         Fut: Future<Output = BotResult<CommandResponse>> + Send + Sync + 'static,
     {
         let handler = CommandHandler::new(name.into(), description.into(), handler);
-        self.commands.insert(handler.name.clone(), handler.into_command());
+        self.commands
+            .insert(handler.name.clone(), handler.into_command());
         self
     }
 

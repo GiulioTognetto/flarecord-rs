@@ -1,6 +1,18 @@
 use worker::WorkerVersionMetadata;
 
-use crate::{error::BotResult, models::{color::Color, command::{Subcommand, interaction::CommandInteraction, response::CommandResponse}, components::{content::{text_display::TextDisplay, thumbnail::Thumbnail}, layout::{container::Container, section::Section}}, context::InteractionContext, embed::Embed}};
+use crate::{
+    error::BotResult,
+    models::{
+        color::Color,
+        command::{Subcommand, interaction::CommandInteraction, response::CommandResponse},
+        components::{
+            content::{text_display::TextDisplay, thumbnail::Thumbnail},
+            layout::{container::Container, section::Section},
+        },
+        context::InteractionContext,
+        embed::Embed,
+    },
+};
 
 pub struct VersionCommand;
 
@@ -13,28 +25,31 @@ impl Subcommand for VersionCommand {
         "A command used to get version information of the bot".into()
     }
 
-    async fn execute(&self, interaction: CommandInteraction, ctx: InteractionContext) -> BotResult<CommandResponse> {
+    async fn execute(
+        &self,
+        interaction: CommandInteraction,
+        ctx: InteractionContext,
+    ) -> BotResult<CommandResponse> {
         interaction.defer(true).await?;
-        
+
         let Some(metadata_binding) = ctx.env.var("WORKER_METADATA_BINDING").ok() else {
             worker::console_warn!("WORKER_METADATA_BINDING env variable not set!");
 
             let mut embed = Embed::new();
             embed.set_title(Some("Bot version information".to_string()));
             embed.set_color(Some(Color::from_rgb(255, 0, 0)));
-            embed.set_description(Some("An error occurred while gathering bot version information!".to_string()));
+            embed.set_description(Some(
+                "An error occurred while gathering bot version information!".to_string(),
+            ));
 
-            let response = CommandResponse::builder()
-                .embed(embed)
-                .ephemeral()
-                .build();
+            let response = CommandResponse::builder().embed(embed).ephemeral().build();
 
             return interaction.edit(response).await;
         };
 
-        let metadata: WorkerVersionMetadata = ctx.env.get_binding::<WorkerVersionMetadata>(
-            &metadata_binding.to_string()
-        )?;
+        let metadata: WorkerVersionMetadata = ctx
+            .env
+            .get_binding::<WorkerVersionMetadata>(&metadata_binding.to_string())?;
 
         let datetime = metadata.timestamp();
         let id = metadata.id();
@@ -43,7 +58,6 @@ impl Subcommand for VersionCommand {
         let date = worker::Date::new(worker::DateInit::String(datetime.clone()));
         let timestamp = date.as_millis() / 1000;
 
-
         let text_display = TextDisplay::new()
             .heading(1, "Bot version information")
             .newline()
@@ -51,7 +65,11 @@ impl Subcommand for VersionCommand {
             .paragraph(format!("`{id}`"))
             .newline()
             .bold("Build Tag:")
-            .paragraph(if tag.is_empty() { "`<undefined>`".into() } else { format!("`{tag}`") })
+            .paragraph(if tag.is_empty() {
+                "`<undefined>`".into()
+            } else {
+                format!("`{tag}`")
+            })
             .newline()
             .bold("Build Timestamp:")
             .paragraph(format!("<t:{}:f>", timestamp))
@@ -66,10 +84,7 @@ impl Subcommand for VersionCommand {
 
         let color = Color::from_hex("#ED7E1F").unwrap_or(Color::from_rgb(0, 0, 255));
 
-        let container = Container::new()
-            .accent_color(color)
-            .add(section);
-
+        let container = Container::new().accent_color(color).add(section);
 
         let response = CommandResponse::builder()
             .component(container)

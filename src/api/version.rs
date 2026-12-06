@@ -7,17 +7,16 @@ pub async fn version(env: Env) -> worker::Result<Response> {
         return Response::builder().with_status(500).from_json(&json!({
             "status": "error",
             "message" : "Could not get version metadata"
-        }))
+        }));
     };
 
-    let metadata: WorkerVersionMetadata = env.get_binding::<WorkerVersionMetadata>(
-        &metadata_binding.to_string()
-    )?;
+    let metadata: WorkerVersionMetadata =
+        env.get_binding::<WorkerVersionMetadata>(&metadata_binding.to_string())?;
 
     let timestamp = metadata.timestamp();
     let id = metadata.id();
     let tag = metadata.tag();
-    
+
     Response::from_json(&json!({
         "timestamp" : timestamp,
         "id" : id,

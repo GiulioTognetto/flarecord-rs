@@ -5,7 +5,8 @@ use worker::{Env, Response};
 use crate::{error::Error, services::discord::DiscordService};
 
 pub async fn sync(env: Env, token: String) -> worker::Result<Response> {
-    let application_id = env.secret("DISCORD_BOT_APPLICATION_ID")
+    let application_id = env
+        .secret("DISCORD_BOT_APPLICATION_ID")
         .map_err(|e: worker::Error| Error::EnvironmentVariableNotFound(format!("{e}")))?
         .to_string()
         .parse::<u64>()
@@ -13,7 +14,10 @@ pub async fn sync(env: Env, token: String) -> worker::Result<Response> {
 
     let service = DiscordService::new(token);
 
-    if let Err(e) = service.update_global_commands(Id::new(application_id)).await {
+    if let Err(e) = service
+        .update_global_commands(Id::new(application_id))
+        .await
+    {
         return e.as_response();
     }
 

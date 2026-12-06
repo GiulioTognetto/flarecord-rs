@@ -1,6 +1,5 @@
 use twilight_model::channel::message::embed::EmbedFooter as TwilightEmbedFooter;
 
-
 pub struct EmbedFooter(TwilightEmbedFooter);
 
 impl EmbedFooter {
@@ -8,7 +7,7 @@ impl EmbedFooter {
         Self(TwilightEmbedFooter {
             icon_url: None,
             proxy_icon_url: None,
-            text: text.into()
+            text: text.into(),
         })
     }
 

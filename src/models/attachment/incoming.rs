@@ -12,15 +12,21 @@ pub struct IncomingAttachmentRef<'a>(&'a TwilightIncomingAttachment);
 
 impl IncomingAttachment {
     pub fn is_image(&self) -> bool {
-        self.content_type.as_ref().is_some_and(|ct| ct.starts_with("image/"))
+        self.content_type
+            .as_ref()
+            .is_some_and(|ct| ct.starts_with("image/"))
     }
 
     pub fn is_video(&self) -> bool {
-        self.content_type.as_ref().is_some_and(|ct| ct.starts_with("video/"))
+        self.content_type
+            .as_ref()
+            .is_some_and(|ct| ct.starts_with("video/"))
     }
 
     pub fn is_audio(&self) -> bool {
-        self.content_type.as_ref().is_some_and(|ct| ct.starts_with("audio/"))
+        self.content_type
+            .as_ref()
+            .is_some_and(|ct| ct.starts_with("audio/"))
     }
 
     pub fn is_landscape(&self) -> bool {
@@ -37,7 +43,7 @@ impl IncomingAttachment {
 
     pub async fn download(&self) -> Result<Vec<u8>, worker::Error> {
         let Ok(url) = self.url.parse::<worker::Url>() else {
-            return Err(Error::Generic("Invalid Attachment url".into()).into())
+            return Err(Error::Generic("Invalid Attachment url".into()).into());
         };
 
         let mut response = worker::Fetch::Url(url).send().await?;
@@ -47,15 +53,21 @@ impl IncomingAttachment {
 
 impl<'a> IncomingAttachmentRef<'a> {
     pub fn is_image(&self) -> bool {
-        self.content_type.as_ref().is_some_and(|ct| ct.starts_with("image/"))
+        self.content_type
+            .as_ref()
+            .is_some_and(|ct| ct.starts_with("image/"))
     }
 
     pub fn is_video(&self) -> bool {
-        self.content_type.as_ref().is_some_and(|ct| ct.starts_with("video/"))
+        self.content_type
+            .as_ref()
+            .is_some_and(|ct| ct.starts_with("video/"))
     }
 
     pub fn is_audio(&self) -> bool {
-        self.content_type.as_ref().is_some_and(|ct| ct.starts_with("audio/"))
+        self.content_type
+            .as_ref()
+            .is_some_and(|ct| ct.starts_with("audio/"))
     }
 
     pub fn is_landscape(&self) -> bool {
@@ -72,7 +84,7 @@ impl<'a> IncomingAttachmentRef<'a> {
 
     pub async fn download(&self) -> Result<Vec<u8>, worker::Error> {
         let Ok(url) = self.url.parse::<worker::Url>() else {
-            return Err(Error::Generic("Invalid Attachment url".into()).into())
+            return Err(Error::Generic("Invalid Attachment url".into()).into());
         };
 
         let mut response = worker::Fetch::Url(url).send().await?;

@@ -1,24 +1,26 @@
+use serde::ser::Error as SerdeError;
 use serde::{Serialize, Serializer};
 use twilight_model::{
     application::command::{
-        Command as TwilightCommand, 
-        CommandOption as TwilightCommandOption, 
-        CommandOptionType, 
-        CommandType as TwilightCommandType
-    }, 
-    id::Id
+        Command as TwilightCommand, CommandOption as TwilightCommandOption, CommandOptionType,
+        CommandType as TwilightCommandType,
+    },
+    id::Id,
 };
-use serde::ser::Error as SerdeError;
 
 use crate::models::command::{Command, CommandType, Subcommand, SubcommandGroup, SubcommandType};
 
 fn serialize_subcommands<S>(
-    subcommands: &Vec<SubcommandType>
-) -> Result<Vec<TwilightCommandOption>, S::Error> where S: Serializer {
+    subcommands: &Vec<SubcommandType>,
+) -> Result<Vec<TwilightCommandOption>, S::Error>
+where
+    S: Serializer,
+{
     let mut serialized: Vec<TwilightCommandOption> = Vec::new();
 
     for subcommand in subcommands.iter() {
-        let options: Vec<TwilightCommandOption> = subcommand.options()
+        let options: Vec<TwilightCommandOption> = subcommand
+            .options()
             .map_err(|e| SerdeError::custom(format!("Error parsing options: {e}")))?
             .unwrap_or_default()
             .iter()
@@ -33,7 +35,11 @@ fn serialize_subcommands<S>(
             kind: CommandOptionType::SubCommand,
             name: subcommand.name(),
             description: subcommand.description(),
-            options: if !options.is_empty() { Some(options) } else { None },
+            options: if !options.is_empty() {
+                Some(options)
+            } else {
+                None
+            },
             autocomplete: if autocomplete { Some(true) } else { None },
             channel_types: None,
             file_types: None,
@@ -44,18 +50,23 @@ fn serialize_subcommands<S>(
             max_value: None,
             min_length: None,
             min_value: None,
-            required: None
+            required: None,
         });
     }
-    
+
     Ok(serialized)
 }
 
-pub (crate) struct SerializableCommand<'a>(pub &'a CommandType);
+pub(crate) struct SerializableCommand<'a>(pub &'a CommandType);
 
 impl<'a> Serialize for SerializableCommand<'a> {
-    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error> where S: Serializer {
-        let mut all_options: Vec<TwilightCommandOption> = self.0.options()
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: Serializer,
+    {
+        let mut all_options: Vec<TwilightCommandOption> = self
+            .0
+            .options()
             .map_err(|e| SerdeError::custom(format!("Error parsing options: {e}")))?
             .unwrap_or_default()
             .iter()
@@ -80,7 +91,7 @@ impl<'a> Serialize for SerializableCommand<'a> {
                 max_value: None,
                 min_length: None,
                 min_value: None,
-                required: None
+                required: None,
             })
         }
 

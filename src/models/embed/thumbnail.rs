@@ -1,6 +1,5 @@
 use twilight_model::channel::message::embed::EmbedThumbnail as TwilightEmbedThumbnail;
 
-
 pub struct EmbedThumbnail(TwilightEmbedThumbnail);
 
 impl EmbedThumbnail {
@@ -9,7 +8,7 @@ impl EmbedThumbnail {
             height: None,
             width: None,
             proxy_url: None,
-            url: url.into()
+            url: url.into(),
         })
     }
 

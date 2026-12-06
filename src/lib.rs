@@ -1,7 +1,7 @@
-pub (crate) mod signature;
-pub (crate) mod utils;
-pub (crate) mod services;
-pub (crate) mod api;
+pub(crate) mod api;
+pub(crate) mod services;
+pub(crate) mod signature;
+pub(crate) mod utils;
 
 pub mod bot;
 pub mod error;
@@ -21,7 +21,7 @@ pub extern crate inventory;
 
 #[cfg(feature = "macros")]
 pub struct CommandRegistration {
-    pub constructor: fn() -> CommandType
+    pub constructor: fn() -> CommandType,
 }
 #[cfg(feature = "macros")]
 inventory::collect!(CommandRegistration);

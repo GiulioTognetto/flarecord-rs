@@ -1,8 +1,6 @@
 use crate::models::components::ComponentType;
 
-
-
-pub  trait IntoComponent {
+pub trait IntoComponent {
     fn into_component(self) -> ComponentType;
 }
 

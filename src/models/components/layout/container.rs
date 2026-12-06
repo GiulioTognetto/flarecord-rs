@@ -1,25 +1,34 @@
 use twilight_model::channel::message::{
-    Component as TwilightComponent, 
-    component::Container as TwilightContainer
+    Component as TwilightComponent, component::Container as TwilightContainer,
 };
 
-use crate::{models::{color::Color, components::{content::media_gallery::MediaGallery, id::IdAssignable, layout::{action_row::ActionRow, section::Section, separator::Separator}}}, traits::component::IntoTwilight};
+use crate::{
+    models::{
+        color::Color,
+        components::{
+            content::media_gallery::MediaGallery,
+            id::IdAssignable,
+            layout::{action_row::ActionRow, section::Section, separator::Separator},
+        },
+    },
+    traits::component::IntoTwilight,
+};
 
 pub enum ContainerChild {
     ActionRow(ActionRow),
     Section(Section),
     Separator(Separator),
-    MediaGallery(MediaGallery)
+    MediaGallery(MediaGallery),
 }
 
 impl IdAssignable for ContainerChild {
     fn set_id(&mut self, id: &crate::models::components::id::HierarchicalId) {
-       match self {
-        Self::ActionRow(action_row) => action_row.set_id(id),
-        Self::Section(section) => section.set_id(id),
-        Self::Separator(_separator) => {},
-        Self::MediaGallery(_media_gallery) => {}
-       } 
+        match self {
+            Self::ActionRow(action_row) => action_row.set_id(id),
+            Self::Section(section) => section.set_id(id),
+            Self::Separator(_separator) => {}
+            Self::MediaGallery(_media_gallery) => {}
+        }
     }
 }
 
@@ -48,10 +57,10 @@ impl From<MediaGallery> for ContainerChild {
 }
 
 pub struct Container {
-    pub (crate) children: Vec<ContainerChild>,
+    pub(crate) children: Vec<ContainerChild>,
     accent_color: Option<Color>,
     spoiler: Option<bool>,
-    id: i32
+    id: i32,
 }
 
 impl Default for Container {
@@ -66,15 +75,15 @@ impl Container {
             children: Vec::new(),
             accent_color: None,
             spoiler: None,
-            id: 0
+            id: 0,
         }
     }
 
-    pub (crate) fn count(&self) -> usize {
+    pub(crate) fn count(&self) -> usize {
         self.children.len()
     }
 
-    pub (crate) fn get_id(&self) -> i32 {
+    pub(crate) fn get_id(&self) -> i32 {
         self.id
     }
 
@@ -106,7 +115,7 @@ impl IntoTwilight<TwilightComponent> for ContainerChild {
             Self::ActionRow(action_row) => action_row.into_twilight(),
             Self::Section(section) => section.into_twilight(),
             Self::Separator(separator) => separator.into_twilight(),
-            Self::MediaGallery(media_gallery) => media_gallery.into_twilight()
+            Self::MediaGallery(media_gallery) => media_gallery.into_twilight(),
         }
     }
 }
@@ -117,10 +126,11 @@ impl IntoTwilight<TwilightContainer> for Container {
             id: Some(self.id),
             spoiler: self.spoiler,
             accent_color: Some(self.accent_color.map(|v| v.into())),
-            components: self.children
+            components: self
+                .children
                 .into_iter()
                 .map(|c| c.into_twilight())
-                .collect()
+                .collect(),
         }
     }
 }

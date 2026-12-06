@@ -19,7 +19,9 @@ pub struct RootModal {
 
 impl RootModal {
     pub fn new() -> Self {
-        Self { components: Vec::new() }
+        Self {
+            components: Vec::new(),
+        }
     }
 
     pub fn add(&mut self, component: impl Into<ModalComponent>) {
@@ -29,27 +31,36 @@ impl RootModal {
     pub(crate) fn into_components(self) -> Vec<Component> {
         self.components.into_iter().map(Into::into).collect()
     }
-
 }
 
 impl From<TextInput> for ModalComponent {
-    fn from(value: TextInput) -> Self { Self::TextInput(value) }
+    fn from(value: TextInput) -> Self {
+        Self::TextInput(value)
+    }
 }
 
 impl From<ModalSelect> for ModalComponent {
-    fn from(value: ModalSelect) -> Self { Self::Select(value) }
+    fn from(value: ModalSelect) -> Self {
+        Self::Select(value)
+    }
 }
 
 impl From<Label> for ModalComponent {
-    fn from(value: Label) -> Self { Self::Label(value) }
+    fn from(value: Label) -> Self {
+        Self::Label(value)
+    }
 }
 
 impl From<TextDisplay> for ModalComponent {
-    fn from(value: TextDisplay) -> Self { Self::TextDisplay(value) }
+    fn from(value: TextDisplay) -> Self {
+        Self::TextDisplay(value)
+    }
 }
 
 impl From<FileUpload> for ModalComponent {
-    fn from(value: FileUpload) -> Self { Self::FileUpload(value) }
+    fn from(value: FileUpload) -> Self {
+        Self::FileUpload(value)
+    }
 }
 
 impl From<ModalComponent> for Component {

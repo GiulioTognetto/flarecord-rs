@@ -1,8 +1,6 @@
 use twilight_model::channel::{
     ChannelType,
-    message::component::{
-        SelectMenu as TwilightSelectMenu, SelectMenuOption, SelectMenuType,
-    },
+    message::component::{SelectMenu as TwilightSelectMenu, SelectMenuOption, SelectMenuType},
 };
 
 use crate::traits::component::IntoTwilight;
@@ -12,11 +10,21 @@ pub struct ModalSelect {
 }
 
 impl ModalSelect {
-    pub fn string() -> Self { Self::new(SelectMenuType::Text) }
-    pub fn user() -> Self { Self::new(SelectMenuType::User) }
-    pub fn role() -> Self { Self::new(SelectMenuType::Role) }
-    pub fn mentionable() -> Self { Self::new(SelectMenuType::Mentionable) }
-    pub fn channel() -> Self { Self::new(SelectMenuType::Channel) }
+    pub fn string() -> Self {
+        Self::new(SelectMenuType::Text)
+    }
+    pub fn user() -> Self {
+        Self::new(SelectMenuType::User)
+    }
+    pub fn role() -> Self {
+        Self::new(SelectMenuType::Role)
+    }
+    pub fn mentionable() -> Self {
+        Self::new(SelectMenuType::Mentionable)
+    }
+    pub fn channel() -> Self {
+        Self::new(SelectMenuType::Channel)
+    }
 
     fn new(kind: SelectMenuType) -> Self {
         let options = match &kind {
@@ -86,9 +94,13 @@ impl ModalSelect {
         self
     }
 
-    pub fn build(self) -> Self { self }
+    pub fn build(self) -> Self {
+        self
+    }
 }
 
 impl IntoTwilight<TwilightSelectMenu> for ModalSelect {
-    fn into_twilight(self) -> TwilightSelectMenu { self.inner }
+    fn into_twilight(self) -> TwilightSelectMenu {
+        self.inner
+    }
 }

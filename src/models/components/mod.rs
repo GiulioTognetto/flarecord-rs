@@ -9,15 +9,15 @@ use crate::models::components::layout::LayoutComponent;
 use crate::models::context::InteractionContext;
 use crate::traits::component::IntoComponent;
 
+pub mod content;
+pub mod data;
 pub(crate) mod dispatcher;
 pub(crate) mod id;
 pub mod interaction;
-pub mod content;
-pub mod data;
-pub mod root;
-pub mod layout;
 pub mod interactive;
+pub mod layout;
 pub mod modal;
+pub mod root;
 
 pub use root::RootComponent;
 
@@ -47,9 +47,10 @@ impl LayoutComponentHandler {
 impl Component for LayoutComponentHandler {
     fn build(&self, root: &mut RootComponent) {
         if let Ok(mut lock) = self.0.lock()
-            && let Some(layout) = lock.take() {
-                root.add(layout);
-            }
+            && let Some(layout) = lock.take()
+        {
+            root.add(layout);
+        }
     }
 
     async fn handle(
@@ -62,7 +63,7 @@ impl Component for LayoutComponentHandler {
 }
 
 #[allow(async_fn_in_trait)]
-#[dynosaur(DynComponent = dyn(box) Component)]
+#[dynosaur(pub (crate) DynComponent = dyn(box) Component)]
 pub trait Component: Send + Sync {
     fn build(&self, root: &mut RootComponent);
 

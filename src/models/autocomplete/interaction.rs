@@ -1,73 +1,70 @@
 use twilight_model::{
     application::{
         interaction::{
+            InteractionContextType, InteractionData, InteractionPartialGuild,
             application_command::{
+                CommandData as TwilightCommandData,
                 CommandOptionValue as TwilightCommandOptionValue,
-                CommandData as TwilightCommandData
             },
-            InteractionContextType,
-            InteractionData, 
-            InteractionPartialGuild}, 
-            monetization::Entitlement
-        }, 
-        channel::Channel, 
-        guild::{
-            PartialMember, 
-            Permissions
-        }, 
-        id::{
-            AnonymizableId, 
-            Id,
-            marker::{
-                ApplicationMarker, 
-                ChannelMarker, 
-                GuildMarker, 
-                InteractionMarker, 
-                UserMarker
-        }
-    }, 
-    oauth::ApplicationIntegrationMap
+        },
+        monetization::Entitlement,
+    },
+    channel::Channel,
+    guild::{PartialMember, Permissions},
+    id::{
+        AnonymizableId, Id,
+        marker::{ApplicationMarker, ChannelMarker, GuildMarker, InteractionMarker, UserMarker},
+    },
+    oauth::ApplicationIntegrationMap,
 };
 
-use crate::{error::Error, models::{command::data::CommandData, interaction::Interaction, user::{User, UserRef}}};
+use crate::{
+    error::Error,
+    models::{
+        command::data::CommandData,
+        interaction::Interaction,
+        user::{User, UserRef},
+    },
+};
 
 #[allow(unused)]
 pub struct AutocompleteInteraction {
-    pub data: CommandData, 
+    pub data: CommandData,
     pub id: Id<InteractionMarker>,
     pub locale: String,
     pub token: String,
-    
+
     pub channel: Option<Channel>,
     pub channel_id: Option<Id<ChannelMarker>>,
-    
+
     pub guild: Option<InteractionPartialGuild>,
     pub guild_id: Option<Id<GuildMarker>>,
     pub guild_locale: Option<String>,
-    
+
     pub member: Option<PartialMember>,
     pub user: Option<User>,
-    
+
     pub context: Option<InteractionContextType>,
 
     pub entitlements: Vec<Entitlement>,
     pub app_permissions: Option<Permissions>,
     pub application_id: Id<ApplicationMarker>,
-    pub authorizing_integration_owners: ApplicationIntegrationMap<AnonymizableId<GuildMarker>, Id<UserMarker>>
+    pub authorizing_integration_owners:
+        ApplicationIntegrationMap<AnonymizableId<GuildMarker>, Id<UserMarker>>,
 }
 
 impl AutocompleteInteraction {
-    pub (crate) fn with_inner_data(self) -> Option<Self> {
+    pub(crate) fn with_inner_data(self) -> Option<Self> {
         let resolved = self.data.0.resolved;
         let guild_id = self.data.0.guild_id;
         let id = self.data.0.id;
         let kind = self.data.0.kind;
         let target_id = self.data.0.target_id;
-        
+
         let new_data = self.data.0.options.into_iter().find_map(|opt| {
             match opt.value {
-                TwilightCommandOptionValue::SubCommand(data) | 
-                TwilightCommandOptionValue::SubCommandGroup(data) => {
+                TwilightCommandOptionValue::SubCommand(data)
+                | TwilightCommandOptionValue::SubCommandGroup(data) => {
                     Some(CommandData(TwilightCommandData {
                         name: opt.name,
                         options: data, // Questo è già un Vec, lo spostiamo direttamente
@@ -75,14 +72,17 @@ impl AutocompleteInteraction {
                         guild_id,
                         id,
                         kind,
-                        target_id
+                        target_id,
                     }))
-                },
-                _ => None
+                }
+                _ => None,
             }
         });
 
-        new_data.map(|inner| Self { data: inner, ..self })
+        new_data.map(|inner| Self {
+            data: inner,
+            ..self
+        })
     }
 
     pub fn author<'a>(&'a self) -> Option<UserRef<'a>> {
@@ -114,7 +114,10 @@ impl TryFrom<Interaction> for AutocompleteInteraction {
             entitlements: std::mem::take(&mut value.entitlements),
             guild: value.guild.take(),
             guild_locale: value.guild_locale.take(),
-            locale: value.locale.take().expect("Locale should be always available"),
+            locale: value
+                .locale
+                .take()
+                .expect("Locale should be always available"),
             data,
             id: value.id,
             token: std::mem::take(&mut value.token),
@@ -123,7 +126,7 @@ impl TryFrom<Interaction> for AutocompleteInteraction {
             guild_id: value.guild_id,
             member: value.member.take(),
             user: value.user.take().map(|u| u.into()),
-            app_permissions: value.app_permissions
+            app_permissions: value.app_permissions,
         })
     }
 }

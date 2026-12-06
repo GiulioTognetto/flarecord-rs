@@ -1,6 +1,21 @@
-use std::sync::{Arc, atomic::{AtomicBool, Ordering}};
+use std::sync::{
+    Arc,
+    atomic::{AtomicBool, Ordering},
+};
 
-use twilight_model::{application::{interaction::{InteractionContextType, InteractionData, InteractionPartialGuild}, monetization::Entitlement}, channel::Channel, guild::{PartialMember, Permissions}, id::{AnonymizableId, Id, marker::{ApplicationMarker, ChannelMarker, GuildMarker, InteractionMarker, UserMarker}}, oauth::ApplicationIntegrationMap};
+use twilight_model::{
+    application::{
+        interaction::{InteractionContextType, InteractionData, InteractionPartialGuild},
+        monetization::Entitlement,
+    },
+    channel::Channel,
+    guild::{PartialMember, Permissions},
+    id::{
+        AnonymizableId, Id,
+        marker::{ApplicationMarker, ChannelMarker, GuildMarker, InteractionMarker, UserMarker},
+    },
+    oauth::ApplicationIntegrationMap,
+};
 
 use crate::{
     error::{BotResult, Error},
@@ -15,27 +30,28 @@ use crate::{
 
 #[allow(unused)]
 pub struct ModalInteraction {
-    pub data: ModalData, 
+    pub data: ModalData,
     pub id: Id<InteractionMarker>,
     pub locale: String,
     pub token: String,
-    
+
     pub channel: Option<Channel>,
     pub channel_id: Option<Id<ChannelMarker>>,
-    
+
     pub guild: Option<InteractionPartialGuild>,
     pub guild_id: Option<Id<GuildMarker>>,
     pub guild_locale: Option<String>,
-    
+
     pub member: Option<PartialMember>,
     pub user: Option<User>,
-    
+
     pub context: Option<InteractionContextType>,
 
     pub entitlements: Vec<Entitlement>,
     pub app_permissions: Option<Permissions>,
     pub application_id: Id<ApplicationMarker>,
-    pub authorizing_integration_owners: ApplicationIntegrationMap<AnonymizableId<GuildMarker>, Id<UserMarker>>,
+    pub authorizing_integration_owners:
+        ApplicationIntegrationMap<AnonymizableId<GuildMarker>, Id<UserMarker>>,
     response_sent: Arc<AtomicBool>,
 }
 
@@ -53,15 +69,23 @@ impl ModalInteraction {
     }
 
     pub async fn defer(&self, ephemeral: bool) -> BotResult<()> {
-        let service = DISCORD_SERVICE.get().expect("DiscordService should be Some");
-        service.defer(self.id, &self.token, false, ephemeral).await?;
+        let service = DISCORD_SERVICE
+            .get()
+            .expect("DiscordService should be Some");
+        service
+            .defer(self.id, &self.token, false, ephemeral)
+            .await?;
         self.response_sent.store(true, Ordering::Release);
         Ok(())
     }
 
     pub async fn edit(&self, response: CommandResponse) -> BotResult<CommandResponse> {
-        let service = DISCORD_SERVICE.get().expect("DiscordService should be Some");
-        service.edit(self.application_id, &self.token, response).await?;
+        let service = DISCORD_SERVICE
+            .get()
+            .expect("DiscordService should be Some");
+        service
+            .edit(self.application_id, &self.token, response)
+            .await?;
         self.response_sent.store(true, Ordering::Release);
         Ok(CommandResponse::new())
     }

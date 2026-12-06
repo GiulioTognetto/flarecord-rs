@@ -1,8 +1,5 @@
 use twilight_model::application::command::CommandOptionChoiceValue;
 
-
-
-
 pub struct AutocompleteValue(CommandOptionChoiceValue);
 
 impl AutocompleteValue {

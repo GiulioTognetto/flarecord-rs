@@ -1,15 +1,10 @@
 use twilight_model::channel::message::embed::EmbedProvider as TwilightEmbedProvider;
 
-
-
 pub struct EmbedProvider(TwilightEmbedProvider);
 
 impl EmbedProvider {
     pub fn new(name: Option<String>, url: Option<String>) -> Self {
-        Self(TwilightEmbedProvider { 
-            name, 
-            url 
-        })
+        Self(TwilightEmbedProvider { name, url })
     }
 
     pub fn set_name(&mut self, name: Option<String>) {

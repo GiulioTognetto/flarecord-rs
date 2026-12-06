@@ -1,11 +1,19 @@
 use std::ops::Deref;
 
 use twilight_model::{
-    application::interaction::{InteractionChannel, InteractionDataResolved, InteractionMember, message_component::MessageComponentInteractionData as TwilightComponentData}, channel::{Message, message::component::ComponentType as TwilightComponentType}, guild::Role, id::{Id, marker::{AttachmentMarker, ChannelMarker, MessageMarker, RoleMarker, UserMarker}}
+    application::interaction::{
+        InteractionChannel, InteractionDataResolved, InteractionMember,
+        message_component::MessageComponentInteractionData as TwilightComponentData,
+    },
+    channel::{Message, message::component::ComponentType as TwilightComponentType},
+    guild::Role,
+    id::{
+        Id,
+        marker::{AttachmentMarker, ChannelMarker, MessageMarker, RoleMarker, UserMarker},
+    },
 };
 
 use crate::models::{attachment::incoming::IncomingAttachmentRef, user::UserRef};
-
 
 pub struct ComponentData(TwilightComponentData);
 
@@ -52,10 +60,17 @@ impl ComponentData {
     }
 
     /// Retrieves a resolved attachment by id.
-    pub fn get_resolved_attachment<'a>(&'a self, id: Id<AttachmentMarker>) -> Option<IncomingAttachmentRef<'a>> {
-        self.0.resolved.as_ref()?.attachments.get(&id).map(|a| a.into())
+    pub fn get_resolved_attachment<'a>(
+        &'a self,
+        id: Id<AttachmentMarker>,
+    ) -> Option<IncomingAttachmentRef<'a>> {
+        self.0
+            .resolved
+            .as_ref()?
+            .attachments
+            .get(&id)
+            .map(|a| a.into())
     }
-
 }
 
 impl From<TwilightComponentData> for ComponentData {

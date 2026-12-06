@@ -1,28 +1,31 @@
 use std::{collections::HashMap, sync::Arc};
 
 use dynosaur::dynosaur;
-use twilight_model::{application::interaction::InteractionContextType, guild::Permissions, id::{Id, marker::GuildMarker}, oauth::ApplicationIntegrationType};
-
-use crate::{
-    error::{BotResult, Error}, models::{
-        autocomplete::{
-            interaction::AutocompleteInteraction, 
-            response::AutocompleteResponse
-        }, command::{
-            interaction::CommandInteraction, 
-            option::CommandOption, 
-            response::CommandResponse
-        }, context::InteractionContext
-    }
+use twilight_model::{
+    application::interaction::InteractionContextType,
+    guild::Permissions,
+    id::{Id, marker::GuildMarker},
+    oauth::ApplicationIntegrationType,
 };
 
-pub (crate) mod dispatcher;
-pub (crate) mod serializable;
+use crate::{
+    error::{BotResult, Error},
+    models::{
+        autocomplete::{interaction::AutocompleteInteraction, response::AutocompleteResponse},
+        command::{
+            interaction::CommandInteraction, option::CommandOption, response::CommandResponse,
+        },
+        context::InteractionContext,
+    },
+};
+
+pub(crate) mod dispatcher;
+pub(crate) mod serializable;
 
 pub mod data;
-pub mod response;
-pub mod option;
 pub mod interaction;
+pub mod option;
+pub mod response;
 
 pub type CommandType = Arc<DynCommand<'static>>;
 pub type SubcommandType = Arc<DynSubcommand<'static>>;
@@ -31,85 +34,121 @@ pub type SubcommandGroupType = Arc<DynSubcommandGroup<'static>>;
 pub type CommandOptions = Option<Vec<CommandOption>>;
 
 #[allow(async_fn_in_trait)]
-#[dynosaur(DynCommand = dyn(box) Command)]
+#[dynosaur(pub (crate) DynCommand = dyn(box) Command)]
 pub trait Command: Send + Sync {
     fn name(&self) -> String;
-    fn name_localizations(&self) -> Option<HashMap<String, String>> { None }
-    
+    fn name_localizations(&self) -> Option<HashMap<String, String>> {
+        None
+    }
+
     fn description(&self) -> String;
-    fn description_localizations(&self) -> Option<HashMap<String, String>> { None }
-    
-    fn default_member_permissions(&self) -> Option<Permissions> { None }
+    fn description_localizations(&self) -> Option<HashMap<String, String>> {
+        None
+    }
 
-    fn guild_id(&self) -> Option<Id<GuildMarker>> { None }
-    fn nsfw(&self) -> Option<bool> { None }
-    
-    fn interaction_contexts(&self) -> Vec<InteractionContextType> { vec![] }
-    fn integration_types(&self) -> Vec<ApplicationIntegrationType> { vec![] }
+    fn default_member_permissions(&self) -> Option<Permissions> {
+        None
+    }
 
-    fn subcommands(&self) -> Vec<SubcommandType> { vec![] }
-    fn groups(&self) -> Vec<SubcommandGroupType> { vec![] }
+    fn guild_id(&self) -> Option<Id<GuildMarker>> {
+        None
+    }
+    fn nsfw(&self) -> Option<bool> {
+        None
+    }
 
-    fn options(&self) -> BotResult<CommandOptions> { Ok(None) }
+    fn interaction_contexts(&self) -> Vec<InteractionContextType> {
+        vec![]
+    }
+    fn integration_types(&self) -> Vec<ApplicationIntegrationType> {
+        vec![]
+    }
+
+    fn subcommands(&self) -> Vec<SubcommandType> {
+        vec![]
+    }
+    fn groups(&self) -> Vec<SubcommandGroupType> {
+        vec![]
+    }
+
+    fn options(&self) -> BotResult<CommandOptions> {
+        Ok(None)
+    }
 
     async fn autocomplete(
-        &self, 
-        _interaction: AutocompleteInteraction, 
-        _ctx: InteractionContext
+        &self,
+        _interaction: AutocompleteInteraction,
+        _ctx: InteractionContext,
     ) -> BotResult<AutocompleteResponse> {
         Err(Error::AutocompleteNotImplemented(self.name()))
     }
 
     async fn execute(
-        &self, 
-        _interaction: CommandInteraction, 
-        _ctx: InteractionContext
+        &self,
+        _interaction: CommandInteraction,
+        _ctx: InteractionContext,
     ) -> BotResult<CommandResponse> {
         Err(Error::ExecuteNotImplemented(self.name()))
     }
 }
 
 #[allow(async_fn_in_trait)]
-#[dynosaur(DynSubcommand = dyn(box) Subcommand)]
+#[dynosaur(pub (crate) DynSubcommand = dyn(box) Subcommand)]
 pub trait Subcommand: Sync {
     fn name(&self) -> String;
-    fn name_localizations(&self) -> Option<HashMap<String, String>> { None }
-    
+    fn name_localizations(&self) -> Option<HashMap<String, String>> {
+        None
+    }
+
     fn description(&self) -> String;
-    fn description_localizations(&self) -> Option<HashMap<String, String>> { None }
+    fn description_localizations(&self) -> Option<HashMap<String, String>> {
+        None
+    }
 
-    fn default_member_permissions(&self) -> Option<Permissions> { None }
+    fn default_member_permissions(&self) -> Option<Permissions> {
+        None
+    }
 
-    fn options(&self) -> BotResult<CommandOptions> { Ok(None) }
+    fn options(&self) -> BotResult<CommandOptions> {
+        Ok(None)
+    }
 
     async fn autocomplete(
-        &self, 
-        _interaction: AutocompleteInteraction, 
-        _ctx: InteractionContext
+        &self,
+        _interaction: AutocompleteInteraction,
+        _ctx: InteractionContext,
     ) -> BotResult<AutocompleteResponse> {
         Err(Error::AutocompleteNotImplemented(self.name()))
     }
 
     async fn execute(
-        &self, 
-        _interaction: CommandInteraction, 
-        _ctx: InteractionContext
+        &self,
+        _interaction: CommandInteraction,
+        _ctx: InteractionContext,
     ) -> BotResult<CommandResponse> {
         Err(Error::ExecuteNotImplemented(self.name()))
     }
 }
 
-#[dynosaur(DynSubcommandGroup = dyn(box) SubcommandGroup)]
+#[dynosaur(pub (crate) DynSubcommandGroup = dyn(box) SubcommandGroup)]
 pub trait SubcommandGroup: Sync {
     fn name(&self) -> String;
-    fn name_localizations(&self) -> Option<HashMap<String, String>> { None }
-    
+    fn name_localizations(&self) -> Option<HashMap<String, String>> {
+        None
+    }
+
     fn description(&self) -> String;
-    fn description_localizations(&self) -> Option<HashMap<String, String>> { None }
+    fn description_localizations(&self) -> Option<HashMap<String, String>> {
+        None
+    }
 
-    fn default_member_permissions(&self) -> Option<Permissions> { None }
+    fn default_member_permissions(&self) -> Option<Permissions> {
+        None
+    }
 
-    fn subcommands(&self) -> Vec<SubcommandType> { vec![] }
+    fn subcommands(&self) -> Vec<SubcommandType> {
+        vec![]
+    }
 }
 
 pub struct CommandHandler<F, Fut> {
@@ -130,15 +169,23 @@ impl<F, Fut> CommandHandler<F, Fut> {
     }
 }
 
-impl<F, Fut> Command for CommandHandler<F, Fut> 
-where 
+impl<F, Fut> Command for CommandHandler<F, Fut>
+where
     F: Fn(CommandInteraction, InteractionContext) -> Fut + Send + Sync + 'static,
     Fut: Future<Output = BotResult<CommandResponse>> + Send + Sync + 'static,
 {
-    fn name(&self) -> String { self.name.clone() }
-    fn description(&self) -> String { self.description.clone() }
+    fn name(&self) -> String {
+        self.name.clone()
+    }
+    fn description(&self) -> String {
+        self.description.clone()
+    }
 
-    async fn execute(&self, interaction: CommandInteraction, ctx: InteractionContext) -> BotResult<CommandResponse> {
+    async fn execute(
+        &self,
+        interaction: CommandInteraction,
+        ctx: InteractionContext,
+    ) -> BotResult<CommandResponse> {
         (self.handler)(interaction, ctx).await
     }
 }

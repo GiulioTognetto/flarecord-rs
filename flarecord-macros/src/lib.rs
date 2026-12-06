@@ -11,7 +11,7 @@ pub fn command(_args: TokenStream, input: TokenStream) -> TokenStream {
     if let Ok(imp) = syn::parse::<ItemImpl>(input.clone()) {
         return generate_impl_command(imp);
     }
-    
+
     if let Ok(strct) = syn::parse::<ItemStruct>(input.clone()) {
         return generate_struct_command(strct);
     }
@@ -27,7 +27,7 @@ pub fn command(_args: TokenStream, input: TokenStream) -> TokenStream {
 fn generate_fn_command(func: ItemFn) -> TokenStream {
     let name = &func.sig.ident;
     let struct_name = syn::Ident::new(&format!("Cmd_{}", name), name.span());
-    
+
     quote! {
         #func
         
@@ -55,7 +55,8 @@ fn generate_struct_command(strct: ItemStruct) -> TokenStream {
                 constructor: || ::flarecord::prelude::IntoCommand::into_command(#name)
             }
         }
-    }.into()
+    }
+    .into()
 }
 
 fn generate_impl_command(imp: ItemImpl) -> TokenStream {
@@ -73,5 +74,6 @@ fn generate_impl_command(imp: ItemImpl) -> TokenStream {
                 constructor: || ::flarecord::prelude::IntoCommand::into_command(#self_ty)
             }
         }
-    }.into()
+    }
+    .into()
 }

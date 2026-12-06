@@ -12,7 +12,7 @@ impl FileUpload {
             max_values: None,
             min_values: None,
             required: None,
-            file_types: None
+            file_types: None,
         })
     }
 

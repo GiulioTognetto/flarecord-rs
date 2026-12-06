@@ -1,4 +1,6 @@
-use twilight_model::channel::message::component::{Thumbnail as TwilightThumbnail, UnfurledMediaItem};
+use twilight_model::channel::message::component::{
+    Thumbnail as TwilightThumbnail, UnfurledMediaItem,
+};
 
 use crate::traits::component::IntoTwilight;
 
@@ -20,10 +22,10 @@ impl Thumbnail {
                 proxy_url: None,
                 height: None,
                 width: None,
-                content_type: None
+                content_type: None,
             },
             description: None,
-            spoiler: None
+            spoiler: None,
         })
     }
 

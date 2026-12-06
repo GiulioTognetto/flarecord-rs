@@ -2,7 +2,7 @@ use std::sync::{Arc, LazyLock};
 
 use worker::*;
 
-use flarecord::bot::{Bot, builder::BotBuilder};
+use flarecord::bot::{builder::BotBuilder, Bot};
 
 pub mod commands;
 pub mod modals;
@@ -16,10 +16,6 @@ static BOT: LazyLock<Arc<Bot>> = LazyLock::new(|| {
 });
 
 #[event(fetch)]
-async fn fetch(
-    req: Request,
-    env: Env,
-    _ctx: Context,
-) -> Result<Response> {
+async fn fetch(req: Request, env: Env, _ctx: Context) -> Result<Response> {
     BOT.handle(req, env).await
 }

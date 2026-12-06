@@ -1,7 +1,5 @@
 use twilight_model::channel::message::embed::{EmbedImage as TwilightEmbedImage, EmbedMediaFlags};
 
-
-
 pub struct EmbedImage(TwilightEmbedImage);
 
 impl EmbedImage {
@@ -14,7 +12,7 @@ impl EmbedImage {
             width: None,
             flags: None,
             proxy_url: None,
-            url: url.into()
+            url: url.into(),
         })
     }
 

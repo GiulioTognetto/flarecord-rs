@@ -1,35 +1,52 @@
-use std::{ops::{Deref, DerefMut}};
+use std::ops::{Deref, DerefMut};
 
-use twilight_model::{application::interaction::{Interaction as TwilightInteraction, InteractionType}, http::interaction::{InteractionResponse, InteractionResponseType}};
+use twilight_model::{
+    application::interaction::{Interaction as TwilightInteraction, InteractionType},
+    http::interaction::{InteractionResponse, InteractionResponseType},
+};
 use worker::{Env, Response};
 
-use crate::{bot::{Bot, state::BotState}, error::{BotResult, Error}, models::{autocomplete::{dispatcher::AutocompleteDispatcher, interaction::AutocompleteInteraction}, command::{dispatcher::CommandDispatcher, interaction::CommandInteraction}, components::{dispatcher::ComponentDispatcher, interaction::ComponentInteraction}, context::InteractionContext, modals::{Modal, interaction::ModalInteraction}}, services::{discord::DiscordService}, traits::component::IntoTwilight};
+use crate::{
+    bot::{Bot, state::BotState},
+    error::{BotResult, Error},
+    models::{
+        autocomplete::{dispatcher::AutocompleteDispatcher, interaction::AutocompleteInteraction},
+        command::{dispatcher::CommandDispatcher, interaction::CommandInteraction},
+        components::{dispatcher::ComponentDispatcher, interaction::ComponentInteraction},
+        context::InteractionContext,
+        modals::{Modal, interaction::ModalInteraction},
+    },
+    services::discord::DiscordService,
+    traits::component::IntoTwilight,
+};
 
 /// Wrapper per Interaction di Discord con dispatch logic
 #[allow(unused)]
-pub (crate) struct Interaction(TwilightInteraction);
+pub(crate) struct Interaction(TwilightInteraction);
 
 #[allow(unused)]
 impl Interaction {
     /// Handler principale per tutte le interazioni Discord
-    pub (crate) async fn perform(self, env: Env) -> BotResult<Response> {
+    pub(crate) async fn perform(self, env: Env) -> BotResult<Response> {
         if self.kind == InteractionType::Ping {
-            return self.handle_ping().await
+            return self.handle_ping().await;
         }
 
-        let token = env.secret("DISCORD_BOT_TOKEN")
+        let token = env
+            .secret("DISCORD_BOT_TOKEN")
             .map_err(|e| Error::EnvironmentVariableNotFound(format!("{e}")))?
             .to_string();
 
         DiscordService::get_or_init(token.clone());
 
-
         match self.kind {
-            InteractionType::ApplicationCommandAutocomplete => self.handle_autocomplete(env, &token).await,
+            InteractionType::ApplicationCommandAutocomplete => {
+                self.handle_autocomplete(env, &token).await
+            }
             InteractionType::ApplicationCommand => self.handle_command(env, &token).await,
             InteractionType::MessageComponent => self.handle_component(env, &token).await,
             InteractionType::ModalSubmit => self.handle_modal_submit(env, &token).await,
-            _ => Ok(Response::empty()?)
+            _ => Ok(Response::empty()?),
         }
     }
 
@@ -37,9 +54,9 @@ impl Interaction {
     async fn handle_ping(&self) -> BotResult<Response> {
         let response = InteractionResponse {
             kind: InteractionResponseType::Pong,
-            data: None
+            data: None,
         };
-        
+
         let value = serde_json::to_value(response)?;
         Response::from_json(&value).map_err(Error::WorkerError)
     }
@@ -47,11 +64,13 @@ impl Interaction {
     /// Handler per ApplicationCommand (slash commands)
     async fn handle_command(self, env: Env, token: &str) -> BotResult<Response> {
         let command_interaction = CommandInteraction::try_from(self)?;
-        
+
         let bot = Bot::get_global();
 
         let Some(command) = bot.commands.get(&command_interaction.data.0.name) else {
-            return Err(Error::CommandNotFound(command_interaction.data.0.name.to_string()))
+            return Err(Error::CommandNotFound(
+                command_interaction.data.0.name.to_string(),
+            ));
         };
 
         let bot_state = BotState::new(bot.clone());
@@ -76,11 +95,13 @@ impl Interaction {
 
         let bot = Bot::get_global();
         let Some(command) = bot.commands.get(&autocomplete_interaction.data.0.name) else {
-            return Err(Error::CommandNotFound(autocomplete_interaction.data.0.name.to_string()))
+            return Err(Error::CommandNotFound(
+                autocomplete_interaction.data.0.name.to_string(),
+            ));
         };
 
         let bot_state = BotState::new(bot.clone());
-        let ctx= InteractionContext::new(bot_state, env)?;
+        let ctx = InteractionContext::new(bot_state, env)?;
 
         match AutocompleteDispatcher::dispatch(command, autocomplete_interaction, ctx).await {
             Err(e) => Ok(e.as_response()?),
@@ -89,7 +110,7 @@ impl Interaction {
                     .map_err(Error::JsonFailed)?;
 
                 Response::from_json(&value).map_err(Error::WorkerError)
-            },
+            }
         }
     }
 
@@ -100,7 +121,9 @@ impl Interaction {
 
         let bot = Bot::get_global();
         let Some(modal) = bot.modals.get(&modal_interaction.data.custom_id) else {
-            return Err(Error::ModalNotFound(modal_interaction.data.custom_id.to_string()))
+            return Err(Error::ModalNotFound(
+                modal_interaction.data.custom_id.to_string(),
+            ));
         };
 
         let bot_state = BotState::new(bot.clone());
@@ -112,12 +135,12 @@ impl Interaction {
                     return Ok(Response::empty()?);
                 }
 
-                let value = serde_json::to_value(response.into_twilight())
-                    .map_err(Error::JsonFailed)?;
+                let value =
+                    serde_json::to_value(response.into_twilight()).map_err(Error::JsonFailed)?;
 
                 Response::from_json(&value).map_err(Error::WorkerError)
-            },
-Err(e) => {
+            }
+            Err(e) => {
                 if response_state.load(std::sync::atomic::Ordering::Acquire) {
                     return Ok(Response::empty()?);
                 }
@@ -132,12 +155,18 @@ Err(e) => {
 
         let bot = Bot::get_global();
 
-        let Some((root_component_id, _)) = component_interaction.data.custom_id.split_once(":") else {
-            return Err(Error::ComponentNotFound(format!("Component id malformed: {}", component_interaction.data.custom_id)))
+        let Some((root_component_id, _)) = component_interaction.data.custom_id.split_once(":")
+        else {
+            return Err(Error::ComponentNotFound(format!(
+                "Component id malformed: {}",
+                component_interaction.data.custom_id
+            )));
         };
 
         let Some(component) = bot.components.get(root_component_id) else {
-            return Err(Error::ComponentNotFound(component_interaction.data.custom_id.to_string()))
+            return Err(Error::ComponentNotFound(
+                component_interaction.data.custom_id.to_string(),
+            ));
         };
 
         let bot_state = BotState::new(bot.clone());
@@ -163,7 +192,7 @@ impl From<TwilightInteraction> for Interaction {
 
 impl Deref for Interaction {
     type Target = TwilightInteraction;
-    
+
     fn deref(&self) -> &Self::Target {
         &self.0
     }

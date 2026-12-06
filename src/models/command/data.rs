@@ -1,25 +1,28 @@
 use twilight_model::{
     application::{
-        command::CommandType as TwilightCommandType, 
+        command::CommandType as TwilightCommandType,
         interaction::{
-            InteractionChannel, InteractionDataResolved, InteractionMember, application_command::{
-                CommandData as TwilightCommandData, 
-                CommandOptionValue as TwilightCommandOptionValue
-            }
-        }
-    }, 
-    channel::Message, 
-    guild::Role, id::{
-        Id, 
-        marker::{
-            CommandMarker, GenericMarker, GuildMarker
-        }
-    }
+            InteractionChannel, InteractionDataResolved, InteractionMember,
+            application_command::{
+                CommandData as TwilightCommandData,
+                CommandOptionValue as TwilightCommandOptionValue,
+            },
+        },
+    },
+    channel::Message,
+    guild::Role,
+    id::{
+        Id,
+        marker::{CommandMarker, GenericMarker, GuildMarker},
+    },
 };
 
-use crate::models::{attachment::incoming::IncomingAttachmentRef, command::option::value::CommandOptionValue, user::UserRef};
+use crate::models::{
+    attachment::incoming::IncomingAttachmentRef, command::option::value::CommandOptionValue,
+    user::UserRef,
+};
 
-pub struct CommandData(pub (crate) TwilightCommandData);
+pub struct CommandData(pub(crate) TwilightCommandData);
 
 #[allow(unused)]
 impl CommandData {
@@ -83,7 +86,12 @@ impl CommandData {
     /// Retrieves a resolved attachment by the option name.
     pub fn get_resolved_attachment<'a>(&'a self, name: &str) -> Option<IncomingAttachmentRef<'a>> {
         let id = self.get_option_attachment(name)?;
-        self.0.resolved.as_ref()?.attachments.get(&id).map(|a| a.into())
+        self.0
+            .resolved
+            .as_ref()?
+            .attachments
+            .get(&id)
+            .map(|a| a.into())
     }
 
     pub fn get_option(&self, name: &str) -> Option<CommandOptionValue> {
@@ -92,20 +100,16 @@ impl CommandData {
         Some(CommandOptionValue::from(&option.value))
     }
 
-    pub (crate) fn get_subcommand_name(&self) -> Option<&str> {
+    pub(crate) fn get_subcommand_name(&self) -> Option<&str> {
         self.0.options.iter().find_map(|opt| match opt.value {
-            TwilightCommandOptionValue::SubCommand(_) => {
-                Some(opt.name.as_str())
-            }
-            _ => None
+            TwilightCommandOptionValue::SubCommand(_) => Some(opt.name.as_str()),
+            _ => None,
         })
     }
 
-    pub (crate) fn get_subcommand_group_name(&self) -> Option<&str> {
+    pub(crate) fn get_subcommand_group_name(&self) -> Option<&str> {
         self.0.options.iter().find_map(|opt| match opt.value {
-            TwilightCommandOptionValue::SubCommandGroup(_) => {
-                Some(opt.name.as_str())
-            }
+            TwilightCommandOptionValue::SubCommandGroup(_) => Some(opt.name.as_str()),
             _ => None,
         })
     }

@@ -1,14 +1,14 @@
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub (crate) struct HierarchicalId {
+pub(crate) struct HierarchicalId {
     prefix: Option<String>,
-    path: Vec<usize>
+    path: Vec<usize>,
 }
 
 impl HierarchicalId {
     pub fn new() -> Self {
         Self {
             prefix: None,
-            path: vec![0]
+            path: vec![0],
         }
     }
 
@@ -42,7 +42,7 @@ impl HierarchicalId {
 
     pub fn child(&mut self) -> &mut Self {
         if let Some(last) = self.path.last() {
-            self.path.push(*last+1)
+            self.path.push(*last + 1)
         }
         self
     }
@@ -55,7 +55,12 @@ impl HierarchicalId {
     }
 
     pub fn as_string(&self) -> String {
-        let path = self.path.iter().map(|n| n.to_string()).collect::<Vec<_>>().join(":");
+        let path = self
+            .path
+            .iter()
+            .map(|n| n.to_string())
+            .collect::<Vec<_>>()
+            .join(":");
 
         if let Some(prefix) = &self.prefix {
             format!("{prefix}:{path}")
@@ -69,26 +74,26 @@ impl HierarchicalId {
     }
 }
 
-pub (crate) trait IdAssignable {
+pub(crate) trait IdAssignable {
     fn set_id(&mut self, id: &HierarchicalId);
-    
+
     fn children(&mut self) -> Box<dyn Iterator<Item = &mut dyn IdAssignable> + '_> {
         Box::new(std::iter::empty())
     }
 }
 
-pub (crate) fn assign_ids(component: &mut dyn IdAssignable, current_id: &mut HierarchicalId) {
+pub(crate) fn assign_ids(component: &mut dyn IdAssignable, current_id: &mut HierarchicalId) {
     component.set_id(current_id);
 
     for (i, child) in component.children().enumerate() {
         let mut child_id = current_id.clone();
-        
+
         child_id.child();
-        
+
         for _ in 0..i {
             child_id.sibling();
         }
-        
+
         assign_ids(child, &mut child_id);
     }
 }

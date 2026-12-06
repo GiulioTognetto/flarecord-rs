@@ -2,16 +2,14 @@ use std::sync::Arc;
 
 use dynosaur::dynosaur;
 use twilight_model::{
-    application::interaction::InteractionContextType,
-    guild::Permissions,
+    application::interaction::InteractionContextType, guild::Permissions,
     oauth::ApplicationIntegrationType,
 };
 
 use crate::{
     error::{BotResult, Error},
     models::{
-        command::response::CommandResponse,
-        context::InteractionContext,
+        command::response::CommandResponse, context::InteractionContext,
         modals::interaction::ModalInteraction,
     },
 };
@@ -28,7 +26,7 @@ pub use root::{ModalComponent, RootModal};
 pub type ModalType = Arc<DynModal<'static>>;
 
 #[allow(async_fn_in_trait)]
-#[dynosaur(DynModal = dyn(box) Modal)]
+#[dynosaur(pub (crate) DynModal = dyn(box) Modal)]
 pub trait Modal: Send + Sync {
     fn name(&self) -> String;
     fn description(&self) -> String;

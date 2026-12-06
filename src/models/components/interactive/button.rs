@@ -2,18 +2,25 @@ use std::marker::PhantomData;
 
 use twilight_model::{
     channel::message::{
-        EmojiReactionType, 
-        component::{
-            Button as TwilightButton, 
-            ButtonStyle as TwilightButtonStyle
-        }
-    }, 
-    id::{Id, marker::SkuMarker
-    }
+        EmojiReactionType,
+        component::{Button as TwilightButton, ButtonStyle as TwilightButtonStyle},
+    },
+    id::{Id, marker::SkuMarker},
 };
 
-use crate::{error::BotResult, models::{command::response::CommandResponse, components::{id::IdAssignable, interaction::ComponentInteraction, interactive::{Handler, InteractiveComponentHandler}}, context::InteractionContext}, traits::component::IntoTwilight};
-
+use crate::{
+    error::BotResult,
+    models::{
+        command::response::CommandResponse,
+        components::{
+            id::IdAssignable,
+            interaction::ComponentInteraction,
+            interactive::{Handler, InteractiveComponentHandler},
+        },
+        context::InteractionContext,
+    },
+    traits::component::IntoTwilight,
+};
 
 pub enum ButtonStyle {
     Primary,
@@ -41,7 +48,7 @@ pub struct Link;
 pub enum Button {
     Normal(ButtonKind<Normal>),
     Premium(ButtonKind<Premium>),
-    Link(ButtonKind<Link>)
+    Link(ButtonKind<Link>),
 }
 
 impl Button {
@@ -51,9 +58,9 @@ impl Button {
 }
 
 pub struct ButtonKind<S> {
-    pub (crate) inner: TwilightButton,
+    pub(crate) inner: TwilightButton,
     pub(crate) handler: Option<Box<dyn InteractiveComponentHandler>>,
-    pub (crate) _marker: PhantomData<S>
+    pub(crate) _marker: PhantomData<S>,
 }
 
 impl Default for ButtonKind<Empty> {
@@ -73,10 +80,10 @@ impl ButtonKind<Empty> {
                 label: None,
                 style: TwilightButtonStyle::Primary,
                 sku_id: None,
-                url: None
+                url: None,
             },
             _marker: PhantomData,
-            handler: None
+            handler: None,
         }
     }
 
@@ -86,14 +93,14 @@ impl ButtonKind<Empty> {
         ButtonKind {
             inner: self.inner,
             handler: self.handler,
-            _marker: PhantomData
+            _marker: PhantomData,
         }
     }
 
     pub fn url(mut self, url: impl Into<String>) -> ButtonKind<Link> {
         self.inner.style = TwilightButtonStyle::Link;
         self.inner.url = Some(url.into());
-        
+
         ButtonKind {
             inner: self.inner,
             handler: self.handler,
@@ -108,7 +115,7 @@ impl ButtonKind<Empty> {
         self.inner.label = None;
         self.inner.url = None;
         self.inner.emoji = None;
-        
+
         ButtonKind {
             inner: self.inner,
             handler: self.handler,
@@ -120,7 +127,7 @@ impl ButtonKind<Empty> {
 impl ButtonKind<Normal> {
     /// If is not specified an `on_click` method the interaction is sent to the base Component
     pub fn on_click<F, Fut>(mut self, handler: F) -> Self
-    where 
+    where
         F: Fn(ComponentInteraction, InteractionContext) -> Fut + Send + Sync + 'static,
         Fut: Future<Output = BotResult<CommandResponse>> + 'static,
     {
@@ -128,13 +135,17 @@ impl ButtonKind<Normal> {
         self
     }
 
-    pub (crate) async fn clicked(&self, interaction: ComponentInteraction, ctx: InteractionContext) -> BotResult<CommandResponse> {
+    pub(crate) async fn clicked(
+        &self,
+        interaction: ComponentInteraction,
+        ctx: InteractionContext,
+    ) -> BotResult<CommandResponse> {
         if let Some(handler) = &self.handler {
             return handler.handle(interaction, ctx).await;
         } else {
             Ok(CommandResponse::empty())
         }
-    } 
+    }
 }
 
 macro_rules! impl_common_button_methods {
@@ -175,17 +186,13 @@ macro_rules! impl_into_button {
 
 impl_common_button_methods!(Normal, Link);
 
-impl_into_button!(
-    (Normal, Normal),
-    (Premium, Premium),
-    (Link, Link),
-);
+impl_into_button!((Normal, Normal), (Premium, Premium), (Link, Link),);
 
 impl IdAssignable for Button {
     fn set_id(&mut self, id: &crate::models::components::id::HierarchicalId) {
         match self {
             Self::Normal(normal) => normal.inner.custom_id = Some(id.as_string()),
-            Self::Premium(_premium) => {},
+            Self::Premium(_premium) => {}
             Self::Link(_link) => {}
         }
     }
@@ -202,7 +209,7 @@ impl IntoTwilight<TwilightButton> for Button {
                 label: button.inner.label,
                 style: button.inner.style,
                 url: button.inner.url,
-                sku_id: button.inner.sku_id
+                sku_id: button.inner.sku_id,
             },
             Self::Premium(button) => TwilightButton {
                 id: button.inner.id,
@@ -212,7 +219,7 @@ impl IntoTwilight<TwilightButton> for Button {
                 label: button.inner.label,
                 style: button.inner.style,
                 url: button.inner.url,
-                sku_id: button.inner.sku_id
+                sku_id: button.inner.sku_id,
             },
             Self::Link(button) => TwilightButton {
                 id: button.inner.id,
@@ -222,8 +229,8 @@ impl IntoTwilight<TwilightButton> for Button {
                 label: button.inner.label,
                 style: button.inner.style,
                 url: button.inner.url,
-                sku_id: button.inner.sku_id
-            }
+                sku_id: button.inner.sku_id,
+            },
         }
     }
 }

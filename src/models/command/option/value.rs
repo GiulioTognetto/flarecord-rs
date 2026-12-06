@@ -1,4 +1,10 @@
-use twilight_model::{application::interaction::application_command::CommandOptionValue as TwilightCommandOptionValue, id::{Id, marker::{AttachmentMarker, ChannelMarker, GenericMarker, RoleMarker, UserMarker}}};
+use twilight_model::{
+    application::interaction::application_command::CommandOptionValue as TwilightCommandOptionValue,
+    id::{
+        Id,
+        marker::{AttachmentMarker, ChannelMarker, GenericMarker, RoleMarker, UserMarker},
+    },
+};
 
 pub enum CommandOptionValue {
     Attachment(Id<AttachmentMarker>),
@@ -9,7 +15,7 @@ pub enum CommandOptionValue {
     Mentionable(Id<GenericMarker>),
     Number(f64),
     Integer(i64),
-    String(String)
+    String(String),
 }
 
 impl From<&TwilightCommandOptionValue> for CommandOptionValue {
@@ -24,10 +30,10 @@ impl From<&TwilightCommandOptionValue> for CommandOptionValue {
             TwilightCommandOptionValue::Role(id) => Self::Role(*id),
             TwilightCommandOptionValue::Number(n) => Self::Number(*n),
             TwilightCommandOptionValue::Mentionable(id) => Self::Mentionable(*id),
-            
-            TwilightCommandOptionValue::SubCommand(_) | 
-            TwilightCommandOptionValue::SubCommandGroup(_) |
-            TwilightCommandOptionValue::Focused(_, _)  => {
+
+            TwilightCommandOptionValue::SubCommand(_)
+            | TwilightCommandOptionValue::SubCommandGroup(_)
+            | TwilightCommandOptionValue::Focused(_, _) => {
                 unreachable!("Discord API contract violation: unexpected option type in command")
             }
         }
@@ -41,7 +47,7 @@ macro_rules! impl_option_accessors {
             $(
                 /// Attempts to retrieve an optional command option.
                 ///
-                /// Returns `None` if the option is not present, 
+                /// Returns `None` if the option is not present,
                 /// `Some(value)` if present
                 pub fn $get_name_option(&self, name: &str) -> Option<$target> {
                     let option = match self.0.options.iter().find(|opt| opt.name == name) {

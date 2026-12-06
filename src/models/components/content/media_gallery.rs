@@ -1,10 +1,9 @@
 use twilight_model::channel::message::{
-    Component as TwilightComponent, 
+    Component as TwilightComponent,
     component::{
-        MediaGallery as TwilightMediaGallery,
-        MediaGalleryItem as TwilightMediaGalleryItem, 
-        UnfurledMediaItem
-    }
+        MediaGallery as TwilightMediaGallery, MediaGalleryItem as TwilightMediaGalleryItem,
+        UnfurledMediaItem,
+    },
 };
 
 use crate::traits::component::IntoTwilight;
@@ -19,10 +18,10 @@ impl MediaGalleryItem {
                 proxy_url: None,
                 height: None,
                 width: None,
-                content_type: None
+                content_type: None,
             },
             description: None,
-            spoiler: None
+            spoiler: None,
         })
     }
 
@@ -54,7 +53,7 @@ impl MediaGalleryState<0> {
 
 macro_rules! define_media_gallery {
     ($( ($variant:ident($n:expr), $next:expr) ),*) => {
-        
+
         pub enum MediaGallery {
             $( $variant(MediaGalleryState<$n>), )*
             Has10(MediaGalleryState<10>)
@@ -104,7 +103,7 @@ impl IntoTwilight<TwilightMediaGalleryItem> for MediaGalleryItem {
         TwilightMediaGalleryItem {
             media: self.0.media,
             description: self.0.description,
-            spoiler: self.0.spoiler
+            spoiler: self.0.spoiler,
         }
     }
 }
@@ -124,9 +123,6 @@ impl IntoTwilight<TwilightComponent> for MediaGallery {
             Self::Has10(mg) => mg.0,
         };
 
-        TwilightComponent::MediaGallery(TwilightMediaGallery {
-            id: None,
-            items
-        })
+        TwilightComponent::MediaGallery(TwilightMediaGallery { id: None, items })
     }
 }

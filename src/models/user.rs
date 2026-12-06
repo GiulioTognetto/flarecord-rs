@@ -3,9 +3,9 @@ use std::ops::Deref;
 use twilight_model::id::{Id, marker::UserMarker};
 use twilight_model::user::User as TwilightUser;
 
+use crate::error::{BotResult, Error};
 use crate::services::discord::DISCORD_SERVICE;
 use crate::traits::resolvable::Resolvable;
-use crate::error::{Error, BotResult};
 
 #[allow(unused)]
 pub struct User(TwilightUser);

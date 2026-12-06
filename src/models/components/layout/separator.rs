@@ -1,12 +1,8 @@
 use twilight_model::channel::message::{
-    Component as TwilightComponent, 
-    component::Separator as TwilightSeparator
+    Component as TwilightComponent, component::Separator as TwilightSeparator,
 };
 
 use crate::traits::component::IntoTwilight;
-
-
-
 
 #[derive(Clone)]
 pub struct Separator(TwilightSeparator);
@@ -22,7 +18,7 @@ impl Separator {
         Self(TwilightSeparator {
             id: None,
             divider: None,
-            spacing: None
+            spacing: None,
         })
     }
 

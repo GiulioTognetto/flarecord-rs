@@ -1,8 +1,6 @@
 use serde::Serialize;
 use serde_json::Value;
 
-
-
 // TODO: Spostare questo in un altro file
 #[derive(Serialize, Default, Debug)]
 pub struct DiscordMessagePayload {

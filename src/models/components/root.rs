@@ -2,7 +2,7 @@ use twilight_model::channel::message::Component as TwilightComponent;
 
 use crate::{
     models::components::{
-        id::{assign_ids, HierarchicalId},
+        id::{HierarchicalId, assign_ids},
         layout::LayoutComponent,
     },
     traits::component::IntoTwilight,

@@ -16,7 +16,7 @@ impl Attachment {
             is_spoiler: None,
             waveform: None,
             file: vec![],
-            id: 0
+            id: 0,
         })
     }
 
@@ -44,7 +44,7 @@ impl Attachment {
         self.0.is_spoiler = Some(is_spoiler)
     }
 
-    pub (crate) fn set_id(&mut self, id: u64) {
+    pub(crate) fn set_id(&mut self, id: u64) {
         self.0.id = id
     }
 }

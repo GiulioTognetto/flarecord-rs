@@ -1,12 +1,27 @@
-use twilight_model::{channel::message::{Embed as TwilightEmbed, embed::{EmbedField, EmbedFlags}}, util::Timestamp};
+use twilight_model::{
+    channel::message::{
+        Embed as TwilightEmbed,
+        embed::{EmbedField, EmbedFlags},
+    },
+    util::Timestamp,
+};
 
-use crate::{models::{color::Color, embed::{author::EmbedAuthor, footer::EmbedFooter, image::EmbedImage, provider::EmbedProvider, thumbnail::EmbedThumbnail, video::EmbedVideo}}, traits::component::IntoTwilight};
+use crate::{
+    models::{
+        color::Color,
+        embed::{
+            author::EmbedAuthor, footer::EmbedFooter, image::EmbedImage, provider::EmbedProvider,
+            thumbnail::EmbedThumbnail, video::EmbedVideo,
+        },
+    },
+    traits::component::IntoTwilight,
+};
 
-pub mod thumbnail;
-pub mod provider;
 pub mod author;
 pub mod footer;
 pub mod image;
+pub mod provider;
+pub mod thumbnail;
 pub mod video;
 
 pub struct Embed(TwilightEmbed);
@@ -33,7 +48,7 @@ impl Embed {
             title: None,
             url: None,
             video: None,
-            flags: None
+            flags: None,
         })
     }
 

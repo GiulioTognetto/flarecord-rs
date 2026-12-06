@@ -1,9 +1,6 @@
 use twilight_model::channel::message::Component;
 
-use crate::{
-    models::modals::root::ModalComponent,
-    traits::component::IntoTwilight,
-};
+use crate::{models::modals::root::ModalComponent, traits::component::IntoTwilight};
 
 pub struct Label {
     label: String,

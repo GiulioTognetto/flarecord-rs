@@ -93,10 +93,8 @@ impl Error {
                         "code" : error.status().map(|s| s.as_str().to_string()),
                         "message" : error.to_string()
                     }))
-            },
-            _ => {
-                Response::error(format!("Error: {:?}", self), 500)
             }
+            _ => Response::error(format!("Error: {:?}", self), 500),
         }
     }
 }

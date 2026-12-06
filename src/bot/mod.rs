@@ -1,42 +1,42 @@
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock, OnceLock};
 
-use reqwest::{Client};
+use reqwest::Client;
 use twilight_model::application::interaction::Interaction as TwilightInteraction;
 use worker::{Env, Method, Request, Response};
 
 use crate::bot::builder::BotBuilder;
-use crate::signature;
+use crate::error::Error;
 use crate::models::command::CommandType;
 use crate::models::components::ComponentType;
 use crate::models::interaction::Interaction;
 use crate::models::modals::ModalType;
-use crate::error::Error;
+use crate::signature;
 use crate::utils::{has_api_access, is_interaction};
 
-pub (crate) mod commands;
 pub mod builder;
+pub(crate) mod commands;
 pub mod state;
 
-pub (crate) static HTTP_CLIENT: LazyLock<Client> = LazyLock::new(Client::new);
+pub(crate) static HTTP_CLIENT: LazyLock<Client> = LazyLock::new(Client::new);
 static BOT: OnceLock<Arc<Bot>> = OnceLock::new();
 
 #[allow(unused)]
 pub struct Bot {
-    pub (crate) commands: HashMap<String, CommandType>,
-    pub (crate) components: HashMap<String, ComponentType>,
-    pub (crate) modals: HashMap<String, ModalType>
+    pub(crate) commands: HashMap<String, CommandType>,
+    pub(crate) components: HashMap<String, ComponentType>,
+    pub(crate) modals: HashMap<String, ModalType>,
 }
 
 impl Bot {
-    pub (crate) fn set_global(self) {
+    pub(crate) fn set_global(self) {
         let bot = Arc::new(self);
         if BOT.set(bot).is_err() {
             worker::console_warn!("Bot already initialized");
         }
     }
 
-    pub (crate) fn get_global() -> Arc<Bot> {
+    pub(crate) fn get_global() -> Arc<Bot> {
         BOT.get().expect("Bot not initiliazed").clone()
     }
 
@@ -50,13 +50,14 @@ impl Bot {
         let body = req.bytes().await?;
         let headers = req.headers();
 
-        let public_key = env.secret("DISCORD_BOT_PUBLIC_KEY")
+        let public_key = env
+            .secret("DISCORD_BOT_PUBLIC_KEY")
             .map_err(|e| Error::EnvironmentVariableNotFound(format!("{e}")))?
             .to_string();
-    
+
         let is_valid = match signature::verify_signature(headers, &body, &public_key) {
             Err(e) => return e.as_response(),
-            Ok(value) => value
+            Ok(value) => value,
         };
 
         if !is_valid {
@@ -78,7 +79,8 @@ impl Bot {
     pub async fn handle_api(&self, req: Request, env: Env) -> worker::Result<Response> {
         let headers = req.headers();
         let method = req.method();
-        let token = env.secret("DISCORD_BOT_TOKEN")
+        let token = env
+            .secret("DISCORD_BOT_TOKEN")
             .map_err(|e| Error::EnvironmentVariableNotFound(format!("{e}")))?
             .to_string();
 
@@ -93,15 +95,15 @@ impl Bot {
             ([.., "sync"], Method::Post) => crate::api::sync::sync(env, token).await,
             ([.., "health"], Method::Get) => crate::api::health::health(env, token).await,
             ([.., "version"], Method::Get) => crate::api::version::version(env).await,
-            _ => Response::error("Not found", 404)
+            _ => Response::error("Not found", 404),
         }
     }
 
     pub async fn handle(&self, req: Request, env: Env) -> worker::Result<Response> {
         let headers = req.headers();
-       
+
         if is_interaction(headers) {
-            return self.handle_interaction(req, env).await
+            return self.handle_interaction(req, env).await;
         }
 
         self.handle_api(req, env).await
@@ -113,7 +115,7 @@ impl From<BotBuilder> for Bot {
         Self {
             commands: builder.commands,
             components: builder.components,
-            modals: builder.modals
+            modals: builder.modals,
         }
     }
 }

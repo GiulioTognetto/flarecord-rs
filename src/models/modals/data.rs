@@ -4,22 +4,16 @@ use twilight_model::application::interaction::modal::{
     ModalInteractionComponent, ModalInteractionData as TwilightModalData,
 };
 use twilight_model::{
-    application::interaction::{
-        InteractionChannel, InteractionDataResolved, InteractionMember,
-    },
+    application::interaction::{InteractionChannel, InteractionDataResolved, InteractionMember},
     channel::{Message, message::component::ComponentType as TwilightComponentType},
     guild::Role,
     id::{
         Id,
-        marker::{
-            AttachmentMarker, ChannelMarker, MessageMarker, RoleMarker, UserMarker,
-        },
+        marker::{AttachmentMarker, ChannelMarker, MessageMarker, RoleMarker, UserMarker},
     },
 };
 
-use crate::{
-    models::{attachment::incoming::IncomingAttachmentRef, user::UserRef},
-};
+use crate::models::{attachment::incoming::IncomingAttachmentRef, user::UserRef};
 
 pub struct ModalData(pub(crate) TwilightModalData);
 
@@ -67,10 +61,7 @@ impl ModalData {
         }
     }
 
-    pub fn get_file_upload_values(
-        &self,
-        custom_id: &str,
-    ) -> Option<&[Id<AttachmentMarker>]> {
+    pub fn get_file_upload_values(&self, custom_id: &str) -> Option<&[Id<AttachmentMarker>]> {
         match self.get_component(custom_id)? {
             ModalInteractionComponent::FileUpload(file_upload) => {
                 Some(file_upload.values.as_slice())
@@ -99,10 +90,7 @@ impl ModalData {
         self.0.resolved.as_ref()?.messages.get(&id.cast())
     }
 
-    pub fn get_resolved_channel(
-        &self,
-        id: Id<ChannelMarker>,
-    ) -> Option<&InteractionChannel> {
+    pub fn get_resolved_channel(&self, id: Id<ChannelMarker>) -> Option<&InteractionChannel> {
         self.0.resolved.as_ref()?.channels.get(&id)
     }
 
@@ -139,24 +127,16 @@ fn find_component<'a>(
 ) -> Option<&'a ModalInteractionComponent> {
     for component in components {
         let found = match component {
-            ModalInteractionComponent::TextInput(input)
-                if input.custom_id == custom_id =>
-            {
+            ModalInteractionComponent::TextInput(input) if input.custom_id == custom_id => {
                 Some(component)
             }
-            ModalInteractionComponent::StringSelect(select)
-                if select.custom_id == custom_id =>
-            {
+            ModalInteractionComponent::StringSelect(select) if select.custom_id == custom_id => {
                 Some(component)
             }
-            ModalInteractionComponent::UserSelect(select)
-                if select.custom_id == custom_id =>
-            {
+            ModalInteractionComponent::UserSelect(select) if select.custom_id == custom_id => {
                 Some(component)
             }
-            ModalInteractionComponent::RoleSelect(select)
-                if select.custom_id == custom_id =>
-            {
+            ModalInteractionComponent::RoleSelect(select) if select.custom_id == custom_id => {
                 Some(component)
             }
             ModalInteractionComponent::MentionableSelect(select)
@@ -164,9 +144,7 @@ fn find_component<'a>(
             {
                 Some(component)
             }
-            ModalInteractionComponent::ChannelSelect(select)
-                if select.custom_id == custom_id =>
-            {
+            ModalInteractionComponent::ChannelSelect(select) if select.custom_id == custom_id => {
                 Some(component)
             }
             ModalInteractionComponent::FileUpload(file_upload)
@@ -174,7 +152,7 @@ fn find_component<'a>(
             {
                 Some(component)
             }
-            _ => None
+            _ => None,
         };
 
         if found.is_some() {

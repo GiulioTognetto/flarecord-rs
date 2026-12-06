@@ -1,6 +1,6 @@
 use twilight_model::channel::message::component::TextDisplay as TwilightTextDisplay;
 
-use crate::traits::component::{IntoTwilight};
+use crate::traits::component::IntoTwilight;
 
 pub struct TextDisplay(TwilightTextDisplay);
 
@@ -14,7 +14,7 @@ impl TextDisplay {
     pub fn new() -> Self {
         Self(TwilightTextDisplay {
             id: None,
-            content: String::new()
+            content: String::new(),
         })
     }
 
@@ -26,8 +26,10 @@ impl TextDisplay {
     pub fn heading(mut self, level: u8, text: impl Into<String>) -> Self {
         let level = level.clamp(1, 3);
         let hashes = "#".repeat(level as usize);
-        
-        self.0.content.push_str(&format!("{} {}\n", hashes, text.into()));
+
+        self.0
+            .content
+            .push_str(&format!("{} {}\n", hashes, text.into()));
         self
     }
 

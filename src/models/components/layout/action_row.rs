@@ -1,13 +1,16 @@
 use std::marker::PhantomData;
 
-use twilight_model::{
-    channel::message::{
-        Component as TwilightComponent, 
-        component::ActionRow as TwilightActionRow
-    }
+use twilight_model::channel::message::{
+    Component as TwilightComponent, component::ActionRow as TwilightActionRow,
 };
 
-use crate::{models::components::{id::IdAssignable, interactive::{button::Button, select::Select}}, traits::component::IntoTwilight};
+use crate::{
+    models::components::{
+        id::IdAssignable,
+        interactive::{button::Button, select::Select},
+    },
+    traits::component::IntoTwilight,
+};
 
 pub struct Empty;
 pub struct Has1;
@@ -29,14 +32,14 @@ pub enum ActionRow {
 
 pub enum ActionRowChild {
     Button(Button),
-    Select(Select)
+    Select(Select),
 }
 
 impl IdAssignable for ActionRowChild {
     fn set_id(&mut self, id: &crate::models::components::id::HierarchicalId) {
         match self {
             Self::Button(b) => b.set_id(id),
-            Self::Select(s) => s.set_id(id)
+            Self::Select(s) => s.set_id(id),
         }
     }
 }
@@ -44,14 +47,14 @@ impl IdAssignable for ActionRowChild {
 #[allow(unused)]
 impl ActionRow {
     pub fn new() -> ActionRowState<Empty> {
-        ActionRowState { 
-            components: Vec::new(), 
+        ActionRowState {
+            components: Vec::new(),
             _marker: PhantomData,
-            id: 0
+            id: 0,
         }
     }
 
-    pub (crate) fn count(&self) -> usize {
+    pub(crate) fn count(&self) -> usize {
         match self {
             Self::Empty(_) => 0,
             Self::Has1(_) => 1,
@@ -59,11 +62,11 @@ impl ActionRow {
             Self::Has3(_) => 3,
             Self::Has4(_) => 3,
             Self::Has5(_) => 4,
-            Self::HasSelect(_) => 1
+            Self::HasSelect(_) => 1,
         }
     }
 
-    pub (crate) fn get_id(&self) -> i32 {
+    pub(crate) fn get_id(&self) -> i32 {
         match self {
             ActionRow::Empty(a) => a.id,
             ActionRow::Has1(a) => a.id,
@@ -71,11 +74,11 @@ impl ActionRow {
             ActionRow::Has3(a) => a.id,
             ActionRow::Has4(a) => a.id,
             ActionRow::Has5(a) => a.id,
-            ActionRow::HasSelect(a) => a.id
+            ActionRow::HasSelect(a) => a.id,
         }
     }
 
-    pub (crate) fn get_children(&self) -> &[ActionRowChild] {
+    pub(crate) fn get_children(&self) -> &[ActionRowChild] {
         match self {
             ActionRow::Empty(a) => &a.components,
             ActionRow::Has1(a) => &a.components,
@@ -83,26 +86,34 @@ impl ActionRow {
             ActionRow::Has3(a) => &a.components,
             ActionRow::Has4(a) => &a.components,
             ActionRow::Has5(a) => &a.components,
-            ActionRow::HasSelect(a) => &a.components
+            ActionRow::HasSelect(a) => &a.components,
         }
     }
 }
 
 pub struct ActionRowState<S> {
-    pub (crate) components: Vec<ActionRowChild>,
+    pub(crate) components: Vec<ActionRowChild>,
     id: i32,
     _marker: PhantomData<S>,
 }
 
 fn add_button<T, N>(mut ars: ActionRowState<T>, b: Button) -> ActionRowState<N> {
     ars.components.push(ActionRowChild::Button(b));
-    ActionRowState { components: ars.components, _marker: PhantomData, id: ars.id }
+    ActionRowState {
+        components: ars.components,
+        _marker: PhantomData,
+        id: ars.id,
+    }
 }
 
 impl ActionRowState<Empty> {
     pub fn select(mut self, s: Select) -> ActionRowState<HasSelect> {
         self.components.push(ActionRowChild::Select(s));
-        ActionRowState { components: self.components, _marker: PhantomData, id: self.id }
+        ActionRowState {
+            components: self.components,
+            _marker: PhantomData,
+            id: self.id,
+        }
     }
 
     pub fn button(self, b: Button) -> ActionRowState<Has1> {
@@ -187,7 +198,9 @@ impl IdAssignable for ActionRow {
             Self::Has3(s) => Box::new(s.components.iter_mut().map(|c| c as &mut dyn IdAssignable)),
             Self::Has4(s) => Box::new(s.components.iter_mut().map(|c| c as &mut dyn IdAssignable)),
             Self::Has5(s) => Box::new(s.components.iter_mut().map(|c| c as &mut dyn IdAssignable)),
-            Self::HasSelect(s) => Box::new(s.components.iter_mut().map(|c| c as &mut dyn IdAssignable)),
+            Self::HasSelect(s) => {
+                Box::new(s.components.iter_mut().map(|c| c as &mut dyn IdAssignable))
+            }
         }
     }
 }
@@ -196,7 +209,7 @@ impl IntoTwilight<TwilightComponent> for ActionRowChild {
     fn into_twilight(self) -> TwilightComponent {
         match self {
             Self::Button(button) => TwilightComponent::Button(button.into_twilight()),
-            Self::Select(select) => TwilightComponent::SelectMenu(select.into_twilight())
+            Self::Select(select) => TwilightComponent::SelectMenu(select.into_twilight()),
         }
     }
 }
@@ -205,10 +218,11 @@ impl<T> IntoTwilight<TwilightActionRow> for ActionRowState<T> {
     fn into_twilight(self) -> TwilightActionRow {
         TwilightActionRow {
             id: Some(self.id),
-            components: self.components
+            components: self
+                .components
                 .into_iter()
                 .map(|c| c.into_twilight())
-                .collect()
+                .collect(),
         }
     }
 }

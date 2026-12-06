@@ -1,33 +1,28 @@
 use std::any::Any;
 
 use twilight_model::{
-    channel::message::{
-        Embed as TwilightEmbed,
-        Component as TwilightComponent, 
-        MessageFlags
-    }, 
-    http::{
-        interaction::{
-            InteractionResponse as TwilightCommandResponse,
-            InteractionResponseData,
-            InteractionResponseType
-        }
-    }
+    channel::message::{Component as TwilightComponent, Embed as TwilightEmbed, MessageFlags},
+    http::interaction::{
+        InteractionResponse as TwilightCommandResponse, InteractionResponseData,
+        InteractionResponseType,
+    },
 };
 
 use crate::{
     models::{
-        attachment::outgoing::Attachment, command::response::builder::CommandResponseBuilder, components::{Component, layout::RootComponent}, embed::Embed
-    }, traits::component::{
-        IntoComponent, 
-        IntoTwilight
-    }, utils::get_id_from_type_id
+        attachment::outgoing::Attachment,
+        command::response::builder::CommandResponseBuilder,
+        components::{Component, layout::RootComponent},
+        embed::Embed,
+    },
+    traits::component::{IntoComponent, IntoTwilight},
+    utils::get_id_from_type_id,
 };
 
 pub mod builder;
 
 #[derive(serde::Serialize, Default, Debug)]
-pub (crate) struct CommandResponseUpdate {
+pub(crate) struct CommandResponseUpdate {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub flags: Option<MessageFlags>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -39,7 +34,7 @@ pub (crate) struct CommandResponseUpdate {
 }
 
 #[derive(Debug)]
-pub struct CommandResponse(pub (crate) TwilightCommandResponse);
+pub struct CommandResponse(pub(crate) TwilightCommandResponse);
 
 impl Default for CommandResponse {
     fn default() -> Self {
@@ -65,7 +60,7 @@ impl CommandResponse {
     pub fn empty() -> Self {
         Self(TwilightCommandResponse {
             kind: InteractionResponseType::ChannelMessageWithSource,
-            data: None
+            data: None,
         })
     }
 
@@ -94,14 +89,18 @@ impl CommandResponse {
     }
 
     pub fn add_embed(&mut self, embed: Embed) {
-        self.0.data.get_or_insert_default()
+        self.0
+            .data
+            .get_or_insert_default()
             .embeds
             .get_or_insert_default()
             .push(embed.into_twilight())
     }
 
     pub fn add_attachment(&mut self, attachment: Attachment) {
-        self.0.data.get_or_insert_default()
+        self.0
+            .data
+            .get_or_insert_default()
             .attachments
             .get_or_insert_default()
             .push(attachment.into_twilight())
@@ -110,9 +109,9 @@ impl CommandResponse {
     /// Adds a component to the response.
     ///
     /// The `component` argument can be any type that implements [`IntoComponent`].
-    /// 
+    ///
     /// This includes:
-    /// - **Layout Components**: Any type that can be converted into a [`LayoutComponent`], 
+    /// - **Layout Components**: Any type that can be converted into a [`LayoutComponent`],
     ///   specifically: [`ActionRow`], [`Container`], [`Section`], or [`Separator`].
     /// - **Custom Components**: Any type implementing the [`Component`] trait.
     pub fn add_component(&mut self, component: impl IntoComponent) {
@@ -126,27 +125,33 @@ impl CommandResponse {
         root.assign_ids();
 
         if root.require_components_v2() {
-            self.0.data.get_or_insert_default()
+            self.0
+                .data
+                .get_or_insert_default()
                 .flags
                 .get_or_insert(MessageFlags::empty())
                 .insert(MessageFlags::IS_COMPONENTS_V2);
         }
 
         let mut components: Vec<TwilightComponent> = root.into_twilight();
-        self.0.data.get_or_insert_default()
+        self.0
+            .data
+            .get_or_insert_default()
             .components
             .get_or_insert_default()
             .append(&mut components)
     }
 
     pub fn set_ephemeral(&mut self, ephemeral: bool) {
-        self.0.data.get_or_insert_default()
+        self.0
+            .data
+            .get_or_insert_default()
             .flags
             .get_or_insert(MessageFlags::empty())
             .set(MessageFlags::EPHEMERAL, ephemeral);
     }
 
-    pub (crate) fn as_update(self) -> CommandResponseUpdate {
+    pub(crate) fn as_update(self) -> CommandResponseUpdate {
         let Some(mut data) = self.0.data else {
             return CommandResponseUpdate::default();
         };
@@ -155,7 +160,7 @@ impl CommandResponse {
             flags: data.flags.take(),
             content: data.content.take(),
             embeds: data.embeds.take(),
-            components: data.components.take()
+            components: data.components.take(),
         }
     }
 }

@@ -1,6 +1,5 @@
 use twilight_model::channel::message::embed::{EmbedMediaFlags, EmbedVideo as TwilightEmbedVideo};
 
-
 pub struct EmbedVideo(TwilightEmbedVideo);
 
 impl Default for EmbedVideo {
@@ -19,7 +18,7 @@ impl EmbedVideo {
             content_type: None,
             placeholder: None,
             placeholder_version: None,
-            flags: None
+            flags: None,
         })
     }
 

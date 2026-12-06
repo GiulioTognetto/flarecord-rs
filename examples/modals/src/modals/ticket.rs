@@ -19,36 +19,40 @@ impl Modal for TicketModal {
         let proirity = ModalSelect::string()
             .custom_id("priority")
             .placeholder("Select a priority")
-                .option(SelectMenuOption {
-                    label: "Normal".into(),
-                    value: "normal".into(),
-                    default: false,
-                    description: None,
-                    emoji: None,
-                })
-                .option(SelectMenuOption {
-                    label: "High".into(),
-                    value: "high".into(),
-                    default: false,
-                    description: None,
-                    emoji: None,
-                })
-                .option(SelectMenuOption {
-                    label: "Urgent".into(),
-                    value: "urgent".into(),
-                    default: false,
-                    description: None,
-                    emoji: None,
-                })
-                .required(true)
-                .build();
+            .option(SelectMenuOption {
+                label: "Normal".into(),
+                value: "normal".into(),
+                default: false,
+                description: None,
+                emoji: None,
+            })
+            .option(SelectMenuOption {
+                label: "High".into(),
+                value: "high".into(),
+                default: false,
+                description: None,
+                emoji: None,
+            })
+            .option(SelectMenuOption {
+                label: "Urgent".into(),
+                value: "urgent".into(),
+                default: false,
+                description: None,
+                emoji: None,
+            })
+            .required(true)
+            .build();
 
         root.add(Label::new("Subject", subject));
         root.add(Label::new("Description", description));
         root.add(Label::new("Priority", proirity));
     }
 
-    async fn on_submit(&self, _interaction: ModalInteraction, _ctx: InteractionContext) -> BotResult<CommandResponse> {
+    async fn on_submit(
+        &self,
+        _interaction: ModalInteraction,
+        _ctx: InteractionContext,
+    ) -> BotResult<CommandResponse> {
         Ok(CommandResponse::empty())
     }
 }

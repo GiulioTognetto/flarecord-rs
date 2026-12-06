@@ -1,2 +1,2 @@
-pub mod resolvable;
 pub mod component;
+pub mod resolvable;

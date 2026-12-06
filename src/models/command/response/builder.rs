@@ -1,4 +1,7 @@
-use crate::{models::{attachment::outgoing::Attachment, embed::Embed}, traits::component::IntoComponent};
+use crate::{
+    models::{attachment::outgoing::Attachment, embed::Embed},
+    traits::component::IntoComponent,
+};
 
 use super::CommandResponse;
 
@@ -45,9 +48,9 @@ impl CommandResponseBuilder {
     /// Adds a component to the response.
     ///
     /// The `component` argument can be any type that implements [`IntoComponent`].
-    /// 
+    ///
     /// This includes:
-    /// - **Layout Components**: Any type that can be converted into a [`LayoutComponent`], 
+    /// - **Layout Components**: Any type that can be converted into a [`LayoutComponent`],
     ///   specifically: [`ActionRow`], [`Container`], [`Section`], or [`Separator`].
     /// - **Custom Components**: Any type implementing the [`Component`] trait.
     pub fn component(mut self, component: impl IntoComponent) -> Self {

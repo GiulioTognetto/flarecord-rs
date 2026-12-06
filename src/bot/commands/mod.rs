@@ -1,6 +1,9 @@
 use twilight_model::guild::Permissions;
 
-use crate::{bot::commands::{sync::SyncCommand, version::VersionCommand}, models::command::{Command, IntoSubcommand, SubcommandType}};
+use crate::{
+    bot::commands::{sync::SyncCommand, version::VersionCommand},
+    models::command::{Command, IntoSubcommand, SubcommandType},
+};
 
 pub mod sync;
 pub mod version;
@@ -23,7 +26,7 @@ impl Command for DefaultBotCommands {
     fn subcommands(&self) -> Vec<SubcommandType> {
         vec![
             SyncCommand.into_subcommand(),
-            VersionCommand.into_subcommand()
+            VersionCommand.into_subcommand(),
         ]
     }
 }

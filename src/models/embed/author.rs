@@ -4,11 +4,11 @@ pub struct EmbedAuthor(TwilightEmbedAuthor);
 
 impl EmbedAuthor {
     pub fn new(name: impl Into<String>) -> Self {
-        Self(TwilightEmbedAuthor { 
+        Self(TwilightEmbedAuthor {
             name: name.into(),
             icon_url: None,
             proxy_icon_url: None,
-            url: None
+            url: None,
         })
     }
 

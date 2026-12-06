@@ -1,56 +1,63 @@
-use std::{marker::PhantomData};
+use std::marker::PhantomData;
 
 use twilight_model::{
     channel::{
-        ChannelType, 
-        message::{
-            component::{
-                SelectDefaultValue, 
-                SelectMenu as TwilightSelectMenu, 
-                SelectMenuType, SelectMenuOption
-            }
-        }
-    }, 
+        ChannelType,
+        message::component::{
+            SelectDefaultValue, SelectMenu as TwilightSelectMenu, SelectMenuOption, SelectMenuType,
+        },
+    },
     id::{
-        Id, 
-        marker::{
-            ChannelMarker, 
-            GenericMarker, 
-            RoleMarker, 
-            UserMarker
-        }
-    }
+        Id,
+        marker::{ChannelMarker, GenericMarker, RoleMarker, UserMarker},
+    },
 };
 
-use crate::{error::BotResult, models::{command::response::CommandResponse, components::{id::IdAssignable, interaction::ComponentInteraction, interactive::{Handler, InteractiveComponentHandler}}, context::InteractionContext}, traits::component::IntoTwilight};
+use crate::{
+    error::BotResult,
+    models::{
+        command::response::CommandResponse,
+        components::{
+            id::IdAssignable,
+            interaction::ComponentInteraction,
+            interactive::{Handler, InteractiveComponentHandler},
+        },
+        context::InteractionContext,
+    },
+    traits::component::IntoTwilight,
+};
 
 pub enum Select {
     String(SelectKind<String>),
     User(SelectKind<Id<UserMarker>>),
     Role(SelectKind<Id<RoleMarker>>),
     Mentionable(SelectKind<Id<GenericMarker>>),
-    Channel(SelectKind<Id<ChannelMarker>>)
+    Channel(SelectKind<Id<ChannelMarker>>),
 }
 
 impl Select {
-    pub (crate) async fn selected(&self, interaction: ComponentInteraction, ctx: InteractionContext) -> BotResult<CommandResponse> {
+    pub(crate) async fn selected(
+        &self,
+        interaction: ComponentInteraction,
+        ctx: InteractionContext,
+    ) -> BotResult<CommandResponse> {
         match self {
             Self::String(select) => select.selected(interaction, ctx).await,
             Self::Channel(select) => select.selected(interaction, ctx).await,
             Self::User(select) => select.selected(interaction, ctx).await,
             Self::Role(select) => select.selected(interaction, ctx).await,
-            Self::Mentionable(select) => select.selected(interaction, ctx).await
+            Self::Mentionable(select) => select.selected(interaction, ctx).await,
         }
     }
 
-    pub (crate) fn get_custom_id(&self) -> &str {
+    pub(crate) fn get_custom_id(&self) -> &str {
         match self {
             Self::String(select) => select.inner.custom_id.as_str(),
             Self::Channel(select) => select.inner.custom_id.as_str(),
             Self::User(select) => select.inner.custom_id.as_str(),
             Self::Role(select) => select.inner.custom_id.as_str(),
-            Self::Mentionable(select) => select.inner.custom_id.as_str()
-        } 
+            Self::Mentionable(select) => select.inner.custom_id.as_str(),
+        }
     }
 
     pub fn string() -> SelectKind<String> {
@@ -86,10 +93,10 @@ impl Select {
                 min_values: None,
                 options: Some(vec![]),
                 placeholder: None,
-                required: None
+                required: None,
             },
             handler: None,
-            _marker: PhantomData
+            _marker: PhantomData,
         }
     }
 }
@@ -101,7 +108,7 @@ pub struct SelectKind<T> {
 }
 
 impl SelectKind<Id<ChannelMarker>> {
-    pub fn channel_types(mut self, channel_types: Vec<ChannelType> ) -> Self {
+    pub fn channel_types(mut self, channel_types: Vec<ChannelType>) -> Self {
         self.inner.channel_types = Some(channel_types);
         self
     }
@@ -123,8 +130,8 @@ impl<T> SelectKind<T> {
         self.inner.options = Some(options);
         self
     }
-    pub fn on_select<F, Fut>(mut self, handler: F) -> Self 
-    where 
+    pub fn on_select<F, Fut>(mut self, handler: F) -> Self
+    where
         F: Fn(ComponentInteraction, InteractionContext) -> Fut + Send + Sync + 'static,
         Fut: Future<Output = BotResult<CommandResponse>> + 'static,
     {
@@ -132,7 +139,11 @@ impl<T> SelectKind<T> {
         self
     }
 
-    pub (crate) async fn selected(&self, interaction: ComponentInteraction, ctx: InteractionContext) -> BotResult<CommandResponse> {
+    pub(crate) async fn selected(
+        &self,
+        interaction: ComponentInteraction,
+        ctx: InteractionContext,
+    ) -> BotResult<CommandResponse> {
         if let Some(handler) = &self.handler {
             return handler.handle(interaction, ctx).await;
         } else {
@@ -164,7 +175,6 @@ impl<T> SelectKind<T> {
         self.inner.disabled = disabled;
         self
     }
-
 }
 
 macro_rules! impl_default_values {
@@ -241,7 +251,7 @@ impl<T> IntoTwilight<TwilightSelectMenu> for SelectKind<T> {
             min_values: self.inner.min_values,
             options: self.inner.options,
             placeholder: self.inner.placeholder,
-            required: self.inner.required
+            required: self.inner.required,
         }
     }
 }
@@ -253,7 +263,7 @@ impl IntoTwilight<TwilightSelectMenu> for Select {
             Self::Channel(select) => select.into_twilight(),
             Self::User(select) => select.into_twilight(),
             Self::Role(select) => select.into_twilight(),
-            Self::Mentionable(select) => select.into_twilight()
+            Self::Mentionable(select) => select.into_twilight(),
         }
     }
 }

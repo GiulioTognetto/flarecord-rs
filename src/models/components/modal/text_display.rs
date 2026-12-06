@@ -19,11 +19,9 @@ impl TextDisplay {
 
     pub fn heading(mut self, level: u8, text: impl Into<String>) -> Self {
         let level = level.clamp(1, 3);
-        self.0.content.push_str(&format!(
-            "{} {}\n",
-            "#".repeat(level as usize),
-            text.into()
-        ));
+        self.0
+            .content
+            .push_str(&format!("{} {}\n", "#".repeat(level as usize), text.into()));
         self
     }
 

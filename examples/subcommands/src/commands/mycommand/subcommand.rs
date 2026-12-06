@@ -1,6 +1,5 @@
 use flarecord::{models::command::Subcommand, prelude::*};
 
-
 pub struct MySubcommand;
 
 impl Subcommand for MySubcommand {
@@ -13,7 +12,11 @@ impl Subcommand for MySubcommand {
     }
 
     // execute is required on subcommands!
-    async fn execute(&self, _interaction: CommandInteraction, _ctx: InteractionContext) -> BotResult<CommandResponse> {
+    async fn execute(
+        &self,
+        _interaction: CommandInteraction,
+        _ctx: InteractionContext,
+    ) -> BotResult<CommandResponse> {
         Ok(CommandResponse::new())
     }
 }
