@@ -26,17 +26,25 @@ impl AutocompleteResponse {
         }
     }
 
+    /// Adds a new choice to the autocomplete response.
+    /// Returns `true` if the choice was added, `false` if the maximum number of choices (25) has been reached.
     pub fn add(
         &mut self,
         name: impl Into<String>,
         value: impl Into<AutocompleteValue>,
         locals: Option<HashMap<String, String>>,
-    ) {
+    ) -> bool {
+        if self.choices.len() >= 25 {
+            return false;
+        }
+
         self.choices.push(CommandOptionChoice {
             name: name.into(),
             name_localizations: locals,
             value: value.into().into(),
         });
+
+        true
     }
 }
 
