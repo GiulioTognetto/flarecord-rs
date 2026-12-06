@@ -3,9 +3,7 @@ use std::sync::Arc;
 use worker::{Env, Request, Response};
 
 use crate::{
-    bot::Bot,
-    error::BotResult,
-    models::{command::DynCommand, components::DynComponent, modals::DynModal},
+    bot::Bot, error::BotResult, models::{command::{Command}, components::{Component}, modals::{Modal}},
 };
 
 #[allow(unused)]
@@ -18,28 +16,25 @@ impl BotState {
         Self { bot }
     }
 
-    pub fn get_commands(&self) -> Vec<&Arc<DynCommand<'static>>> {
+    pub fn get_commands(&self) -> impl Iterator<Item = &(impl Command + ?Sized + 'static)> {
         self.bot
             .commands
-            .iter()
-            .map(|(_, command)| command)
-            .collect()
+            .values()
+            .map(|command| &**command)
     }
 
-    pub fn get_components(&self) -> Vec<&Arc<DynComponent<'static>>> {
+    pub fn get_components(&self) -> impl Iterator<Item = &(impl Component + ?Sized + 'static)> {
         self.bot
             .components
-            .iter()
-            .map(|(_, component)| component)
-            .collect()
+            .values()
+            .map(|component| &**component)
     }
 
-    pub fn get_modals(&self) -> Vec<&Arc<DynModal<'static>>> {
+    pub fn get_modals(&self) -> impl Iterator<Item = &(impl Modal + ?Sized + 'static)> {
         self.bot
             .modals
-            .iter()
-            .map(|(_, modal)| modal)
-            .collect()
+            .values()
+            .map(|modal| &**modal)
     }
 
     pub async fn send_api_request(&self, req: Request, env: Env) -> BotResult<Response> {
