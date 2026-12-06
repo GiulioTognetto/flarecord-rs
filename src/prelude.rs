@@ -1,7 +1,6 @@
 pub use crate::models::autocomplete::{
     response::{AutocompleteResponse, builder::AutocompleteResponseBuilder},
     interaction::AutocompleteInteraction,
-    data::AutocompleteData
 };
 
 pub use crate::models::command::{
