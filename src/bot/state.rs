@@ -16,21 +16,21 @@ impl BotState {
         Self { bot }
     }
 
-    pub fn get_commands(&self) -> impl Iterator<Item = &(impl Command + ?Sized + 'static)> {
+    pub fn get_commands(&self) -> impl Iterator<Item = &(impl Command + ?Sized  + 'static + use<>)> {
         self.bot
             .commands
             .values()
             .map(|command| &**command)
     }
 
-    pub fn get_components(&self) -> impl Iterator<Item = &(impl Component + ?Sized + 'static)> {
+    pub fn get_components(&self) -> impl Iterator<Item = &(impl Component + ?Sized + 'static + use<>)> {
         self.bot
             .components
             .values()
             .map(|component| &**component)
     }
 
-    pub fn get_modals(&self) -> impl Iterator<Item = &(impl Modal + ?Sized + 'static)> {
+    pub fn get_modals(&self) -> impl Iterator<Item = &(impl Modal + ?Sized + 'static + use<>)> {
         self.bot
             .modals
             .values()
