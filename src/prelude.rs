@@ -3,8 +3,9 @@ pub use crate::models::autocomplete::{
     response::{AutocompleteResponse, builder::AutocompleteResponseBuilder},
 };
 
+pub use crate::traits::command::{IntoCommand, IntoSubcommand};
 pub use crate::models::command::{
-    Command, CommandOptions, IntoCommand, IntoSubcommand,
+    Command, CommandOptions,
     data::CommandData,
     interaction::CommandInteraction,
     option::{CommandOption, builder::CommandOptionBuilder, value::CommandOptionValue},

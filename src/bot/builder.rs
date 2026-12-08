@@ -1,21 +1,11 @@
 use std::{any::Any, collections::HashMap, sync::Arc};
 
 use crate::{
-    CommandRegistration,
-    bot::{Bot, commands::DefaultBotCommands},
-    error::BotResult,
-    models::{
+    CommandRegistration, bot::{Bot, commands::DefaultBotCommands}, error::BotResult, models::{
         command::{
-            Command, CommandType, IntoCommand, interaction::CommandInteraction,
-            response::CommandResponse,
-            handler::CommandHandler
-        },
-        components::{Component, ComponentType},
-        context::InteractionContext,
-        modals::{IntoModal, Modal, ModalType},
-    },
-    traits::component::IntoComponent,
-    utils::get_id_from_type_id,
+            Command, CommandType, handler::CommandHandler, interaction::CommandInteraction, response::CommandResponse
+        }, components::{Component, ComponentType}, context::InteractionContext, modals::{IntoModal, Modal, ModalType},
+    }, traits::{command::IntoCommand, component::IntoComponent}, utils::get_id_from_type_id,
 };
 
 pub struct BotBuilder {

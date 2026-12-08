@@ -1,6 +1,5 @@
 use flarecord::{
-    models::command::{IntoSubcommandGroup, SubcommandGroupType, SubcommandType},
-    prelude::*,
+    models::command::{SubcommandGroupType, SubcommandType}, prelude::*, traits::command::IntoSubcommandGroup,
 };
 
 use crate::commands::mycommand::mysubgroup::MySubcommandGroup;

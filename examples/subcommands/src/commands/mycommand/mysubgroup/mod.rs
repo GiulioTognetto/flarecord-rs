@@ -1,4 +1,4 @@
-use flarecord::models::command::{IntoSubcommand, SubcommandGroup, SubcommandType};
+use flarecord::{models::command::{SubcommandGroup, SubcommandType}, traits::command::IntoSubcommand};
 
 pub mod subcommand;
 

@@ -9,14 +9,13 @@ use twilight_model::{
 };
 
 use crate::{
-    error::{BotResult, Error},
-    models::{
+    error::{BotResult, Error}, models::{
         autocomplete::{interaction::AutocompleteInteraction, response::AutocompleteResponse},
         command::{
             interaction::CommandInteraction, option::CommandOption, response::CommandResponse,
         },
         context::InteractionContext,
-    },
+    }, traits::command::{IntoCommand, IntoSubcommand, IntoSubcommandGroup},
 };
 
 pub(crate) mod dispatcher;
@@ -152,9 +151,7 @@ pub trait SubcommandGroup: Sync {
     }
 }
 
-pub trait IntoSubcommandGroup {
-    fn into_subcommand_group(self) -> SubcommandGroupType;
-}
+
 
 impl<S: SubcommandGroup + 'static> IntoSubcommandGroup for S {
     fn into_subcommand_group(self) -> SubcommandGroupType {
@@ -162,18 +159,10 @@ impl<S: SubcommandGroup + 'static> IntoSubcommandGroup for S {
     }
 }
 
-pub trait IntoSubcommand {
-    fn into_subcommand(self) -> SubcommandType;
-}
-
 impl<S: Subcommand + 'static> IntoSubcommand for S {
     fn into_subcommand(self) -> SubcommandType {
         DynSubcommand::new_arc(self)
     }
-}
-
-pub trait IntoCommand {
-    fn into_command(self) -> CommandType;
 }
 
 impl<S: Command + 'static> IntoCommand for S {

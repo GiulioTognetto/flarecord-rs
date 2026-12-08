@@ -1,8 +1,7 @@
 use twilight_model::guild::Permissions;
 
 use crate::{
-    bot::commands::{sync::SyncCommand, version::VersionCommand},
-    models::command::{Command, IntoSubcommand, SubcommandType},
+    bot::commands::{sync::SyncCommand, version::VersionCommand}, models::command::{Command, SubcommandType}, traits::command::IntoSubcommand,
 };
 
 pub mod sync;
