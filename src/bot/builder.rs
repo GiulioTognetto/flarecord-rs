@@ -6,8 +6,9 @@ use crate::{
     error::BotResult,
     models::{
         command::{
-            Command, CommandHandler, CommandType, IntoCommand, interaction::CommandInteraction,
+            Command, CommandType, IntoCommand, interaction::CommandInteraction,
             response::CommandResponse,
+            handler::CommandHandler
         },
         components::{Component, ComponentType},
         context::InteractionContext,
